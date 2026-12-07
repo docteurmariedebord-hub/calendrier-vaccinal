@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#1e5a72">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon calendrier vaccinal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Charte « Statine or not Statine ». Une seule chose à l'écran : la frise, en grand.
+   Une colonne par rendez-vous vaccinal, cases à cocher par vaccin, colonne « Aujourd'hui » surlignée. */
+:root{
+  --bg:#fbfbf8; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e8eaf3; --field:#f8f9fd;
+  --accent:#1e5a72; --accent2:#1b8f95; --accent3:#813563; --accent-soft:#e3f7f3; --prune:#813563; --prune-soft:#f8eef3; --tq:#22b3a0;
+  --ok:#1b8f95; --todo:#EE9A2E; --todo-ink:#9a4a0e; --todo-soft:#fff6ea; --no:#A3325C; --warn:#f97316;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -12px rgba(30,90,114,.16);
+  --f:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{font-family:var(--f);background:var(--bg);background-image:radial-gradient(900px 380px at 20% -140px,#d9f4ef 0%,rgba(217,244,239,0) 70%),radial-gradient(700px 320px at 95% -80px,#f3e4ec 0%,rgba(243,228,236,0) 70%);background-repeat:no-repeat;color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100%}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(34,179,160,.3);border-radius:8px}
+
+header{background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(246,196,69,.28),rgba(246,196,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(129,53,99,.95),rgba(129,53,99,.5) 40%,rgba(129,53,99,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(129,53,99,.55),rgba(129,53,99,.28) 40%,rgba(129,53,99,.08) 70%,rgba(129,53,99,0) 95%),linear-gradient(120deg,#1e5a72 0%,#1b8f95 50%,#22b3a0 100%);color:#fff;padding:16px 20px 18px;border-radius:0 0 24px 24px;box-shadow:0 12px 30px -12px rgba(34,179,160,.5)}
+.hin{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.ctrl label.off{visibility:hidden}
+@media (max-width:640px){.ctrl label.off{display:none}}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.ctrl label{display:grid;gap:3px;font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;opacity:.92}
+.ctrl input{height:40px;border:0;border-radius:10px;padding:0 10px;background:rgba(255,255,255,.95);color:var(--ink);font-size:15px;font-weight:500}
+.ctrl input[type=number]{width:74px}
+.unit{display:inline-flex;gap:3px;padding:3px;background:rgba(255,255,255,.2);border-radius:10px;height:40px}
+.unit button{border:0;background:none;color:#fff;border-radius:8px;padding:0 10px;font-weight:600;font-size:13.5px;cursor:pointer}
+.unit button[aria-pressed="true"]{background:#fff;color:var(--accent)}
+.hbtn{height:40px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:10px;padding:0 12px;font-weight:600;font-size:13.5px;cursor:pointer}
+.hbtn.solid{background:#fff;color:var(--accent);border-color:#fff}
+
+.stage{flex:1;display:flex;flex-direction:column;padding:14px 0 10px;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;padding:0 20px 8px}
+.who{font-size:26px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.who small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);-webkit-text-fill-color:var(--muted);margin-left:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border-radius:50%;display:inline-block}
+.lg.now{background:linear-gradient(135deg,#F6BC59,#F37950)} .lg.ok{background:var(--ok)} .lg.no{background:var(--no)} .lg.unk{background:#cbd5e1} .lg.fut{background:#fff;border:2px solid var(--accent)}
+
+.fnav{display:flex;flex-wrap:wrap;gap:6px}
+.fn{height:32px;min-width:32px;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);border-radius:999px;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
+.fn:hover{background:#f0faf8}
+.fn.now{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.fn[data-go=prev],.fn[data-go=next]{padding:0;font-size:18px;line-height:1}
+.scroller.grab{cursor:grab}
+@media (max-width:640px){.fn[data-go^=z]{display:none}}.scroller.dragging{cursor:grabbing;user-select:none;scroll-behavior:auto}
+.rxrow{display:flex;align-items:flex-start;gap:4px}.rxrow .vac{flex:1;min-width:0}
+.rx{flex:none;height:28px;margin-top:4px;padding:0 8px;border-radius:999px;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer}
+.rx:hover{background:#f0faf8}
+.rx.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.rxbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 2px 0}
+.rxhint{font-size:12.5px;color:var(--muted)}
+.rxgo{height:36px;border:0;border-radius:10px;padding:0 14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:600;font-size:13.5px;cursor:pointer}
+.rxlink{border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:6px 4px}
+.rxmodal{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:50;overflow:auto}
+.rxmodal[hidden]{display:none}
+.rxcard{background:#fff;border-radius:18px;max-width:680px;width:100%;padding:18px 20px;box-shadow:0 24px 60px -20px rgba(15,23,42,.5);display:grid;gap:12px}
+.rxhead{display:flex;justify-content:space-between;align-items:center}.rxhead h2{margin:0;font-size:18px}
+.rxx{border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--muted)}
+.rxname{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.rxname input,.rxname textarea,.rxr select{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff}
+.rxname textarea{font-size:14px;line-height:1.5;resize:vertical}
+.rxrows{display:grid;gap:8px}
+.rxr{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:end;padding:8px 10px;border:1px solid #e3f7f3;border-radius:12px;background:#f0faf8}
+.rxr label{display:grid;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.rxl small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
+.rxact{display:flex;gap:10px;align-items:center}
+@media (max-width:640px){.rxr{grid-template-columns:1fr 1fr}.rxl{grid-column:1/-1}}
+@media print{.rxmodal{display:none!important}}
+.col .todnav{display:flex;flex:none;align-items:flex-end;justify-content:center;gap:10px;height:52px}
+.todnav .age{height:auto!important}
+.todnav .age{cursor:default}
+.an{flex:none;width:34px;height:34px;margin-bottom:4px;border-radius:50%;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 4px 10px -6px rgba(20,63,82,.5)}
+.an:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.an.off{visibility:hidden;border:0;box-shadow:none}
+/* ---------- La frise ---------- */
+.scroller{flex:none;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:0 20px 16px;min-height:540px}
+.track{display:flex;align-items:stretch;gap:0;min-height:100%;position:relative;width:max-content}
+.zone{display:flex;flex-direction:column;border-radius:22px;padding:12px 8px 14px;margin-right:12px;position:relative}
+.zone.z0{background:linear-gradient(180deg,#e6f4f1 0%,#f3f9f8 100%);border:1px solid #d3ebe6}
+.zone.z1{background:linear-gradient(180deg,#e8f0f4 0%,#f4f8fa 100%);border:1px solid #d6e3ea}
+.zone.z2{background:linear-gradient(180deg,#f2eaf0 0%,#f9f5f8 100%);border:1px solid #e8d9e3}
+.zt{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:0 10px 8px}
+.zt small{font-weight:500;letter-spacing:.02em;text-transform:none;margin-left:6px}
+.cols{display:flex;flex:1;position:relative}
+.cols::before{content:"";position:absolute;left:0;right:0;top:66px;height:4px;border-radius:2px;background:#dde6e9}
+.col{width:172px;flex:none;padding:0 8px;display:flex;flex-direction:column;position:relative}
+.col .age{height:52px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;cursor:pointer;border:0;background:none;padding:0}
+.col .age b{font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.col .age small{font-size:12px;color:var(--muted);font-weight:500}
+.dot{width:18px;height:18px;border-radius:50%;margin:5px auto 12px;background:#fff;border:3px solid var(--accent);position:relative;z-index:1}
+.col.past .dot{border-color:#cbd5e1;background:#cbd5e1}
+.col.past.ok .dot{background:var(--ok);border-color:var(--ok)}
+.col.past.no .dot{background:var(--no);border-color:var(--no)}
+.col.now{width:300px}
+.col.now .dot{width:26px;height:26px;margin:1px auto 8px;border:0;background:linear-gradient(135deg,#F6BC59,#F37950);box-shadow:0 0 0 7px rgba(243,121,80,.18)}
+.col.fut{opacity:.62}
+.box{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:8px 6px;display:grid;gap:2px;box-shadow:var(--shadow)}
+.col.now .box{border:2px solid var(--todo);background:#fff;box-shadow:0 14px 30px -14px rgba(238,154,46,.5)}
+.col.fut .box{box-shadow:none;border-style:dashed}
+.vac{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;line-height:1.25}
+.vac:hover{background:#f6f9f9}
+.vac input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--ok);cursor:pointer}
+.vac.done{color:#0f5e54}
+.vac.miss{color:#7e2448;background:#fbeef3}
+.vac{flex-wrap:wrap}
+.vac.miss::after{content:"non fait : rattrapage";flex-basis:100%;margin-left:28px;margin-top:-4px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--no)}
+.vac span{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.box,.note,.pi{overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.col.now .vac:not(.done){color:var(--todo-ink);font-weight:700}
+.col.fut .vac{cursor:default}
+.col.fut .vac input{display:none}
+.col.fut .vac::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin:5px 6px 0 5px;flex:none}
+.note{font-size:12px;color:var(--muted);padding:4px 8px 2px}
+.colhead-now{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--todo-ink);text-align:center;margin-top:-6px;margin-bottom:6px}
+
+/* Colonne « Aujourd'hui » quand aucun rendez-vous ne tombe à cet âge */
+.col.today{width:300px}
+.col.today .box{border:2px solid var(--todo);background:#fff}
+.plan{margin-top:10px;display:grid;gap:6px}
+.plan h4{margin:6px 4px 0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.pi{border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;background:#fff;border:1px solid var(--line)}
+.pi b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.pi.rt{border-left:4px solid var(--no);background:#fbeef3}
+.pi.now{border-left:4px solid var(--accent)}
+.pi.chk{border-left:4px solid #94a3b8}
+.pi .p{color:var(--accent);font-size:12px;margin-top:2px}
+.pi .d{color:var(--muted);font-size:12px;margin-top:2px}
+.vbtn{width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 18px -8px rgba(30,90,114,.6)}
+.vbtn.off{background:#eef0f7;color:var(--ink);box-shadow:none}
+.vhint{font-size:12px;color:var(--muted);padding:6px 4px 0}
+
+
+.vac.tri{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.box3{width:20px;height:20px;border-radius:6px;border:2px solid #b6bfd0;background:#fff;flex:none;display:grid;place-items:center;margin-top:1px;font-style:normal;font-weight:900;font-size:13px;color:#fff;line-height:1}
+.vac.s-y{color:#155f66;background:#ecf6f6}
+.vac.s-y .box3{background:var(--ok);border-color:var(--ok)} .vac.s-y .box3::before{content:"✓"}
+.vac.s-n{color:#7e2448;background:#fbeef3}
+.vac.s-n .box3{background:var(--no);border-color:var(--no)} .vac.s-n .box3::before{content:"✕"}
+.vac em{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--no);margin-top:2px}
+.obl{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7c2d12;background:#ffedd5;border-radius:999px;padding:1px 6px;vertical-align:1px}
+.col.now .vac.s-u{color:var(--todo-ink);font-weight:700}
+.col.now .vac.s-u .box3{border-color:var(--todo)}
+.col.fut .vac.tri .box3{display:none}
+.oblig{position:sticky;left:28px;width:max-content;max-width:min(calc(100% - 20px),calc(100vw - 96px),980px);margin:0 10px 10px;padding:9px 12px;border-radius:14px;background:#fff7ed;border:1.5px solid #fdba74;font-size:12.5px;color:#7c2d12;line-height:1.4}
+.oblig b{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
+.oblig .who-ob{display:inline-block;margin-left:8px;font-weight:700;background:#fff;border-radius:999px;padding:1px 8px;border:1px solid #fdba74}
+.zone.z0{max-width:max-content}
+
+.ast{color:#ea580c;font-weight:900;font-size:17px;margin-right:3px;line-height:1}
+.vac .spe{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px;line-height:1.3}
+.vac.s-y .spe{color:#1b8f95} .vac.s-n .spe{color:#a3325c}
+.col.now .vac.s-u .spe{color:#8a6a50;font-weight:500}
+.footob{margin:4px 20px 0;padding:10px 14px;border-left:3px solid #fb923c;background:#fff;border-radius:0 12px 12px 0;font-size:12.5px;color:#475569;line-height:1.5;max-width:1100px}
+.footob b{color:var(--ink)}
+.footob.fmc,.footob.fsrc{border-left-color:var(--accent2);margin-top:10px}
+.footob .ml{display:block;margin-top:6px}
+.footob ol{margin:6px 0 0;padding-left:20px}.footob li{margin:3px 0}
+.footob a{color:var(--accent)}
+.dg{color:var(--prune);font-weight:700}
+
+.footob .pat{display:block;margin-top:4px;color:#9a3412;font-weight:600}
+
+.sitp{margin:0 20px 8px;border:1.5px dashed #bfe3dc;border-radius:16px;background:#fff;padding:2px 14px}
+.sitp[open]{border-style:solid;box-shadow:var(--shadow)}
+.sitp summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:700;font-size:14.5px;color:var(--accent);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sitp summary::-webkit-details-marker{display:none}
+.sitp .plus{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);font-weight:800}
+.sitp[open] .plus{transform:rotate(45deg)}
+.sitp .sub{font-weight:500;color:var(--muted);font-size:13px}
+.sitp .cnt{margin-left:auto;font-size:12px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px}
+.sitp .cnt:empty{display:none}
+.sitbody{padding:0 0 12px;display:grid;gap:10px}
+.sexrow{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.unit2{display:inline-flex;gap:3px;padding:3px;background:#eef4f5;border-radius:10px}
+.unit2 button{border:0;background:none;border-radius:8px;padding:5px 10px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}
+.unit2 button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px 6px 9px;font-size:13.5px;cursor:pointer;background:var(--field)}
+.chips label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+.chips input{accent-color:var(--accent);width:16px;height:16px;margin:0}
+.chips .sa{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.chips .sa input{width:70px;height:34px;border:1.5px solid var(--accent);border-radius:999px;padding:0 10px;text-align:center}
+.hint2{font-size:12px;color:var(--muted)}
+.ctrl input.bad{outline:3px solid #fca5a5}
+
+.agenav{display:flex;align-items:center;gap:8px;flex:1 1 320px;max-width:560px}
+.agenav button{width:38px;height:38px;flex:none;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent);font-size:22px;font-weight:700;cursor:pointer;line-height:1}
+.agenav input[type=range]{flex:1;min-width:0;accent-color:var(--accent3);height:32px;cursor:grab}
+
+.step{display:inline-flex;align-items:center;background:rgba(255,255,255,.95);border-radius:10px;height:40px;overflow:hidden}
+.step button{width:34px;height:40px;border:0;background:transparent;color:var(--accent);font-size:20px;font-weight:800;cursor:pointer}
+.step button:active{background:var(--accent-soft)}
+.ctrl .step input[type=number]{width:52px;border-radius:0;background:transparent;text-align:center;padding:0;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.col .dot.go{cursor:pointer}
+.col .dot.go:hover{transform:scale(1.25)}
+.vac .sch{display:block;font-size:11.5px;font-weight:500;color:var(--accent);margin-top:3px;line-height:1.35;font-style:normal}
+.vac.s-n .sch{color:#a3325c}
+
+@media (max-width:640px){
+  header{padding:10px 14px 12px;border-radius:0 0 18px 18px}
+  header .sub{font-size:12px;line-height:1.35;max-width:36em}
+  header h1{font-size:17px}
+  .hin{gap:6px}
+  .ctrl{gap:8px}
+  .ctrl label{font-size:10.5px}
+  .ctrl .more{display:none}
+  header.open .ctrl .more{display:grid}
+  header.open .ctrl button.more{display:inline-block}
+  .bar{padding-top:2px}
+  .who{font-size:21px}
+}
+/* points à venir en gris : le violet est réservé à « aujourd'hui » */
+.col.fut .dot{border-color:#94a3b8;background:#fff}
+.col.fut .vac::before{background:#94a3b8 !important}
+.lg.fut{border-color:#94a3b8 !important}
+.carryh{margin:8px 6px 2px;padding-top:8px;border-top:1px dashed #bfe3dc;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+
+.sitbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.sitbtn:hover{background:rgba(255,255,255,.2)}
+.sitbtn .pl{flex:none;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;font-size:17px;font-weight:800;line-height:1}
+.sitbtn .tx{flex:1;min-width:0}.sitbtn .tx small{display:block;font-weight:400;font-size:12.5px;opacity:.9}
+.sitbtn .ch{flex:none;font-size:13px;opacity:.9}
+.sitbtn.on{border-style:solid;background:rgba(255,255,255,.22)}
+header.open .sitbtn{border-style:solid}
+.who{display:none!important}
+.hpanel{display:none;margin-top:12px;background:#fff;color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 24px -14px rgba(15,23,42,.5)}
+header.open .hpanel{display:block}
+.hp-t{font-weight:800;font-size:14px;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.hp-t .cnt{font-size:12px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 9px}
+.hp-t .cnt:empty{display:none}
+.hpanel .sitbody{padding:0}
+
+.intro{margin:0 20px 10px;font-size:13px;color:var(--muted);line-height:1.45;max-width:900px}
+.intro b{color:var(--ink)}
+.vac.s-p{color:#334155}
+.vac.s-p .box3{border-color:#9fd9cf;background:#eef8f6;color:var(--ok)}
+.vac.s-p .box3::before{content:"✓"}
+.col.past .vac.s-p .spe{color:var(--muted)}
+
+.tripbox{display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--accent-soft);border:1px solid var(--infoline)}
+.tripbox label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tripbox input[type=text],.tripbox input[type=date]{height:42px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:15px;background:#fff;color:var(--ink)}
+.tripbox .chkline{display:flex;gap:8px;align-items:flex-start;font-weight:500;color:var(--ink);font-size:13px}
+.tripbox .chkline input{accent-color:var(--accent);width:17px;height:17px;margin-top:1px}
+.tripdur{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted)}
+.chips label.trv{border-color:var(--accent2)}
+.pi.obl{border-left:4px solid var(--no);background:#fbeef3}
+.pi.trec{border-left:4px solid var(--accent)}
+.pi.tcond{border-left:4px solid #94a3b8}
+.pi .warn{color:#b45309;font-weight:700;font-size:12px;margin-top:3px}
+.pi .lvl{float:right;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.vac small.det{display:block;font-size:11.5px;line-height:1.35;color:var(--muted);font-weight:400;margin-top:4px}
+.tripsrc{font-size:11.5px;color:var(--muted);padding:2px 4px}
+.tripsrc a{color:var(--accent)}
+footer{font-size:12px;color:var(--muted);padding:6px 20px 16px}
+footer a{color:var(--accent);font-weight:600;text-decoration:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+textarea.copybox{position:fixed;left:20px;right:20px;bottom:20px;height:180px;z-index:5;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;border:2px solid var(--accent);border-radius:14px;padding:12px;background:#fff}
+@media (max-width:640px){header h1{font-size:19px} .col{width:186px;padding:0 5px} .col.now,.col.today{width:270px} .who{font-size:22px} .scroller{min-height:480px} .vac{font-size:13.5px;padding:6px 6px;gap:7px} .vac .spe{font-size:11px} .box{padding:6px 4px} .col .age b{font-size:16px}}
+@media (prefers-reduced-motion:reduce){.scroller{scroll-behavior:auto}.toast{transition:none}}
+header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(15,45,58,.45)}.hbtn:not(.solid){background:rgba(15,45,58,.2);border-color:rgba(255,255,255,.85)}
+.tripchk{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid #bfe3dc;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.tripchk ul{margin:4px 0 0;padding-left:18px}.tripchk li{margin:3px 0}.tripchk a{color:var(--accent);font-weight:600}
+/* barre de défilement de la frise, en haut (toujours visible, y compris sur Mac) */
+.topscroll{position:relative;margin:0 20px 10px;height:12px;border-radius:999px;background:#d8ece8;cursor:pointer;touch-action:none}
+.topscroll .th{position:absolute;top:0;bottom:0;left:0;min-width:40px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent3));cursor:grab;box-shadow:0 2px 6px -2px rgba(30,90,114,.5)}
+.topscroll .th:active{cursor:grabbing}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+.pmode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 20px 8px}
+.pml{font-size:13px;font-weight:700;color:var(--accent)}
+.pmode .unit2 button{font-size:13.5px;padding:7px 14px}
+.col:not(.now):not(.today) .note{display:none}
+.col:not(.now):not(.today) .box:not(:has(.vac)){display:none}
+@media (max-width:640px){.ctrl #copy{display:inline-block!important}}
+.synmodal{position:fixed;inset:0;background:rgba(15,40,50,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:60;overflow:auto}
+.synmodal[hidden]{display:none}
+.syncard{position:relative;background:#fff;border-radius:20px;max-width:640px;width:100%;overflow:hidden;box-shadow:0 30px 70px -25px rgba(30,90,114,.55)}
+.sy-x{position:absolute;top:10px;right:12px;color:#fff;z-index:2}
+.sy-head{padding:20px 22px 18px;color:#fff;background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(246,196,69,.28),rgba(246,196,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(129,53,99,.95),rgba(129,53,99,.5) 40%,rgba(129,53,99,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(129,53,99,.55),rgba(129,53,99,.28) 40%,rgba(129,53,99,.08) 70%,rgba(129,53,99,0) 95%),linear-gradient(120deg,#1e5a72 0%,#1b8f95 50%,#22b3a0 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sy-t{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.sy-who{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.sy-d{font-size:13px;opacity:.9}
+#syn-body{padding-bottom:4px}
+.sy-s{margin:14px 18px 0;padding:12px 14px;border-radius:14px;background:#f4f9f8;border-left:4px solid var(--accent);-webkit-print-color-adjust:exact;print-color-adjust:exact;break-inside:avoid}
+.sy-s h3{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+.sy-s ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.sy-s li{display:grid;gap:1px;font-size:14px;line-height:1.4}
+.sy-s li b{font-weight:700;color:var(--ink)} .sy-s li span{color:#475569} .sy-s li small{color:var(--accent);font-size:12px}
+.sy-now{background:var(--todo-soft);border-left-color:var(--todo)} .sy-now h3{color:var(--todo-ink)}
+.sy-no{background:#fbeef3;border-left-color:var(--no)} .sy-no h3{color:var(--no)}
+.sy-ok{background:#eef8f6;border-left-color:var(--ok)} .sy-ok h3{color:var(--ok)}
+.sy-fut,.sy-info{background:#f6f7fa;border-left-color:#94a3b8} .sy-fut h3,.sy-info h3{color:#475569}
+.sy-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sy-chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cfe6e7;color:#155f66}
+.sy-chip.no{border-color:#e9bfd0;color:#7e2448}
+.sy-ref{margin:14px 20px 0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.sy-alt{background:#fff;color:var(--accent);border:1.5px solid #bfe3dc}
+.synact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px 18px}
+@media print{body>*:not(#synmodal){display:none!important}#synmodal{position:static;background:none;padding:0;display:block}.syncard{box-shadow:none;max-width:none;border-radius:0}.synact,.sy-x{display:none}@page{margin:12mm}}
+.bigbtn{display:inline-block!important}
+.bigbtn[aria-pressed="true"]{background:#fff;color:var(--accent);border-color:#fff}
+body.big header,body.big .stage,body.big .footob,body.big footer,body.big .syncard{zoom:1.3}
+body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
+@media (max-width:640px){body.big header,body.big .stage,body.big .footob,body.big footer,body.big .syncard{zoom:1.18}body.big .col{width:180px}body.big .col.now,body.big .col.today{width:280px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hin">
+    <div>
+      <h1>Mon calendrier vaccinal</h1>
+      <div class="sub">Où en sont vos vaccins, ou ceux de votre enfant ? À remplir seul, carnet de santé en main, ou avec votre médecin, pharmacien, infirmier ou sage-femme. D'après le calendrier des vaccinations en vigueur en France (juillet 2026) ; ne remplace pas l'avis d'un professionnel de santé.</div>
+    </div>
+    <div class="ctrl">
+      <label for="dob">Naissance<input type="date" id="dob" value="2014-03-15"></label>
+      <label for="agev">ou âge<span style="display:flex;gap:6px"><span class="step"><button type="button" id="age-minus" aria-label="Âge précédent">−</button><input type="number" id="agev" min="0" max="110" inputmode="numeric"><button type="button" id="age-plus" aria-label="Âge suivant">+</button></span><span class="unit" id="ageu" role="group" aria-label="Unité"><button type="button" data-u="y" aria-pressed="true">ans</button><button type="button" data-u="m" aria-pressed="false">mois</button></span></span></label>
+      <label for="ref" class="more">Au<input type="date" id="ref"></label>
+      <label for="dtpdate" id="dtpbox">Dernier rappel tétanos<input type="date" id="dtpdate"></label>
+      <button type="button" class="hbtn solid more" id="copy">Résumé pour mon médecin</button>
+      <button type="button" class="hbtn bigbtn" id="bigtxt" aria-pressed="false" title="Agrandir le texte">A+ Gros caractères</button>
+      <button type="button" class="hbtn more" id="reset">Tout effacer</button>
+    </div>
+  </div>
+  <button type="button" class="sitbtn" id="morebtn" aria-expanded="false" aria-controls="hpanel"></button>
+  <div class="hpanel" id="hpanel">
+    <div class="hp-t">Situations particulières et voyage <span class="cnt" id="sit-cnt"></span></div>
+  <div class="sitbody">
+      <div class="chips" id="sits">
+        <label data-show="preg"><input type="checkbox" id="s-preg"><span>Grossesse en cours</span></label>
+        <span class="sa" id="sa-box" hidden><input type="number" id="s-sa" min="4" max="42" placeholder="SA" aria-label="Terme en semaines d'aménorrhée"> SA</span>
+        <label data-show="project"><input type="checkbox" id="s-project"><span>Projet de grossesse</span></label>
+        <label data-show="comorb"><input type="checkbox" id="s-comorb"><span>Maladie chronique à risque <sup class="dg">†</sup></span></label>
+        <label data-show="respcard"><input type="checkbox" id="s-respcard"><span>BPCO ou insuffisance cardiaque</span></label>
+        <label data-show="obese"><input type="checkbox" id="s-obese"><span>IMC ≥ 40</span></label>
+        <label data-show="immuno"><input type="checkbox" id="s-immuno"><span>Immunodépression</span></label>
+        <label data-show="ehpad"><input type="checkbox" id="s-ehpad"><span>EHPAD / USLD</span></label>
+        <label data-show="cocoon"><input type="checkbox" id="s-cocoon"><span>Entourage d'un futur nourrisson</span></label>
+        <label data-show="entourage"><input type="checkbox" id="s-entourage"><span>Entourage d'un immunodéprimé ou nourrisson à risque</span></label>
+        <label data-show="tb"><input type="checkbox" id="s-tb"><span>Risque élevé de tuberculose</span></label>
+        <label data-show="novzv"><input type="checkbox" id="s-novzv"><span>Pas d'antécédent de varicelle</span></label>
+        <label data-show="travel" class="trv"><input type="checkbox" id="s-travel"><span>Voyage à l'étranger</span></label>
+      </div>
+      <div class="tripbox" id="tripbox" hidden>
+        <label for="t-country">Destination<input type="text" id="t-country" list="t-countries" placeholder="Pays (ex. Sénégal)" autocomplete="off"></label>
+        <datalist id="t-countries"></datalist>
+        <div class="tripdur"><span>Durée</span><span class="unit2" id="t-dur" role="group" aria-label="Durée du séjour"><button type="button" data-v="court" aria-pressed="true">&lt; 1 mois</button><button type="button" data-v="long" aria-pressed="false">1 à 3 mois</button><button type="button" data-v="expat" aria-pressed="false">&gt; 3 mois, expatriation</button></span></div>
+        <label class="chkline"><input type="checkbox" id="t-rough"> Zones rurales ou isolées, conditions précaires, contact avec des animaux</label>
+        <label for="t-depart">Date de départ<input type="date" id="t-depart"></label>
+      </div>
+      <div class="hint2">Les vaccinations liées à ces situations s'affichent dans la colonne d'aujourd'hui.</div>
+    </div>
+  </div>
+</header>
+
+<div class="stage">
+  <div class="bar">
+    <div class="who" id="who"></div>
+    <div class="legend"><span><i class="lg now"></i>À faire</span><span><i class="lg ok"></i>Fait</span><span><i class="lg no"></i>Non fait</span><span><i class="lg fut"></i>À venir</span></div>
+  </div>
+  <p class="intro">Les vaccins des âges passés sont <b>considérés comme faits</b> : si votre carnet montre qu'un vaccin manque, touchez-le, il passe en rouge et le rattrapage s'affiche.</p>
+  <div class="topscroll" id="topscroll" aria-hidden="true"><div class="th"></div></div>
+  <div class="scroller" id="scroller"><div class="track" id="track"></div></div>
+</div>
+
+<div class="footob" id="foot-ob"></div>
+<div class="footob fmc" id="foot-mc"><b><span class="dg">†</span> Maladies chroniques à risque</b> (calendrier des vaccinations 2026). Les listes diffèrent selon le vaccin : la case active les trois, à vérifier selon la pathologie.
+<span class="ml"><b>Grippe</b> (dès 6 mois) : affections broncho-pulmonaires de l'ALD 14 (asthme, BPCO) ; insuffisances respiratoires chroniques obstructives ou restrictives, y compris maladies neuromusculaires à risque de décompensation et malformations de la cage thoracique ; maladies respiratoires chroniques hors ALD susceptibles d'être aggravées par la grippe ; dysplasie broncho-pulmonaire ; mucoviscidose ; cardiopathies congénitales cyanogènes ou avec HTAP et/ou insuffisance cardiaque ; insuffisance cardiaque grave ; valvulopathie grave ; trouble du rythme grave justifiant un traitement au long cours ; maladie coronaire ; antécédent d'AVC ; formes graves des affections neurologiques et musculaires (myopathie, poliomyélite, myasthénie, maladie de Charcot) ; paraplégie et tétraplégie avec atteinte diaphragmatique ; néphropathie chronique grave ; syndrome néphrotique ; drépanocytose (homozygote, double hétérozygote S/C, thalasso-drépanocytose) ; diabète de type 1 ou 2 ; maladie hépatique chronique avec ou sans cirrhose ; déficit immunitaire primitif ou acquis. Cases à part : IMC ≥ 40, résidents en établissement, entourage.</span>
+<span class="ml"><b>Pneumocoque</b> (dès 2 ans, liste plus courte) : immunodéprimés (asplénie ou hyposplénie dont drépanocytose majeure, déficit immunitaire héréditaire, VIH, tumeur solide ou hémopathie maligne, transplantation d'organe solide faite ou prévue, greffe de cellules souches, immunosuppresseur, biothérapie ou corticothérapie pour maladie auto-immune ou inflammatoire) ; non immunodéprimés : syndrome néphrotique, cardiopathie congénitale cyanogène, insuffisance cardiaque, insuffisance respiratoire chronique, BPCO, emphysème, asthme sévère sous traitement continu, insuffisance rénale, hépatopathie chronique (alcoolique ou non), diabète non équilibré par le simple régime, brèche ostéoméningée, implant cochléaire (posé ou prévu). Diabète équilibré, maladie coronaire ou AVC seuls : pas d'indication pneumocoque avant 65 ans.</span>
+<span class="ml"><b>Covid-19</b> (dès 6 mois) : HTA compliquée, pathologies cardiaques, vasculaires, hépatiques, rénales ou pulmonaires, diabète, obésité, cancer, transplantation, trisomie 21, troubles psychiatriques, démence ; toute autre comorbidité selon la situation individuelle.</span>
+<span class="ml"><b>VRS</b> (65-74 ans, case « pathologie respiratoire ou cardiaque ») : pathologie respiratoire chronique (surtout BPCO) ou cardiaque (surtout insuffisance cardiaque) susceptible de décompenser lors d'une infection à VRS.</span></div>
+<div class="footob fsrc"><b>Sources (officielles)</b>
+<ol>
+<li>Ministère chargé de la santé. <a href="https://www.sante.fr/le-calendrier-des-vaccinations" target="_blank" rel="noopener">Calendrier des vaccinations et recommandations vaccinales 2026</a>, juillet 2026 (schémas, rattrapages tableau 4.5, listes de risque).</li>
+<li>Santé publique France. <a href="https://www.santepubliquefrance.fr/vaccination/carte-postale/calendrier-simplifie-des-vaccinations-2026-carte-postale" target="_blank" rel="noopener">Calendrier simplifié des vaccinations 2026</a>.</li>
+<li>Service-public.fr. <a href="https://www.service-public.gouv.fr/particuliers/actualites/A15816" target="_blank" rel="noopener">Calendrier des vaccinations : vaccinations obligatoires</a>.</li>
+<li>HAS. <a href="https://www.has-sante.fr/jcms/p_4259831/fr/pneumocoques-une-strategie-vaccinale-actualisee-pour-mieux-proteger-les-populations-a-risque" target="_blank" rel="noopener">Pneumocoques : une stratégie vaccinale actualisée</a>, 30 juillet 2026 (Prevenar 20, Capvaxive).</li>
+<li>DGS-Urgent MINSANTE n° 2026-20. <a href="https://peps.sante.gouv.fr/actu/2026/26_minsante_2026-20.pdf" target="_blank" rel="noopener">Campagne d'immunisation contre le VRS 2026-2027</a> (dates de campagne, nourrissons éligibles).</li>
+<li>HCSP. <a href="https://www.sante.fr/node/7327843" target="_blank" rel="noopener">Recommandations sanitaires aux voyageurs 2026</a> (à l'attention des professionnels de santé).</li>
+<li>Ministère de l'Europe et des Affaires étrangères. <a href="https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/" target="_blank" rel="noopener">Conseils aux voyageurs, par pays</a>.</li>
+<li>Agence européenne du médicament. RCP de <a href="https://ec.europa.eu/health/documents/community-register/2019/20191119146579/anx_146579_fr.pdf" target="_blank" rel="noopener">Prevenar 13</a> et de <a href="https://www.ema.europa.eu/fr/documents/product-information/vaxneuvance-epar-product-information_fr.pdf" target="_blank" rel="noopener">Vaxneuvance</a> (intervalles des doses et du rappel chez le nourrisson).</li>
+<li>ANSM. <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Base de données publique des médicaments</a> : RCP des vaccins (Bexsero, Engerix B10/B20, Shingrix…).</li>
+</ol></div>
+<footer>Touchez un vaccin d'un âge passé pour le marquer non fait ; touchez un vaccin d'aujourd'hui une fois fait. Outil d'information selon le calendrier officiel : il ne remplace ni votre carnet de santé ni l'avis de votre médecin, pharmacien, infirmier ou sage-femme. Aucune donnée n'est enregistrée ni transmise.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<textarea class="copybox" id="copytxt" readonly hidden></textarea>
+
+<div class="synmodal" id="synmodal" hidden><div class="syncard" role="dialog" aria-modal="true" aria-label="Résumé">
+  <button type="button" class="rxx sy-x" data-synclose aria-label="Fermer">×</button>
+  <div id="syn-body"></div>
+  <div class="synact"><button type="button" class="rxgo" id="syn-print">Imprimer / PDF</button><button type="button" class="rxgo sy-alt" id="syn-copy">Copier</button><button type="button" class="rxgo sy-alt" id="syn-share" hidden>Partager</button></div>
+</div></div>
+<script>window.PATIENT = true;</script>
+<script>
+(function(){
+  var KEY='mesvaccins-big', b=document.getElementById('bigtxt');
+  function set(on){document.body.classList.toggle('big',on);b.setAttribute('aria-pressed',on);b.textContent=on?'A− Taille normale':'A+ Gros caractères';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}}
+  var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
+  set(on);
+  b.addEventListener('click',function(){set(!document.body.classList.contains('big'));setTimeout(function(){var s=document.getElementById('scroller'),c=document.querySelector('.col.now');if(c){var r=c.getBoundingClientRect(),sr=s.getBoundingClientRect();s.style.scrollBehavior='auto';s.scrollLeft+=r.left-sr.left-(sr.width-r.width)/2;s.style.scrollBehavior=''}window.dispatchEvent(new Event('resize'))},60)});
+})();
+</script>
+<script>
+/* =====================================================================
+   Moteur de recommandations — Calendrier des vaccinations 2026
+   (version ministère de la Santé, juillet 2026). Population générale
+   + quelques situations fréquentes en soins primaires.
+   Fonction pure : evaluate(input) -> { ctx, items, rows }
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  // ---------- Dates ----------
+  function addMonths(b, m) {
+    const y = b.getFullYear(), mo = b.getMonth() + m, d = b.getDate();
+    const r = new Date(y, mo, d);
+    if (r.getDate() !== d) return new Date(y, mo + 1, 0); // fin de mois
+    return r;
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function monthsBetween(b, d) {
+    let m = (d.getFullYear() - b.getFullYear()) * 12 + (d.getMonth() - b.getMonth());
+    if (d.getDate() < b.getDate()) m--;
+    return m;
+  }
+  function yearsFloat(b, d) { return monthsBetween(b, d) / 12 + 0; }
+  function atAge(b, years) { return addMonths(b, Math.round(years * 12)); }
+  function maxDate(a, b) { return a > b ? a : b; }
+  function fmt(d) {
+    if (!d) return '';
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function fmtMY(d) { return d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); }
+
+  // Rendez-vous fixes des rappels dTcaP de l'adulte (tableau 4.7.b)
+  const FIXED_ADULT = [25, 45, 65, 75, 85, 95, 105];
+
+  // ---------- Item factory ----------
+  // cat: due | catchup | check | ok | upcoming | info | ci (contre-indication)
+  function item(cat, vaccine, title, o) {
+    return Object.assign({ cat, vaccine, title, detail: '', products: '', oblig: false, when: null, whenLabel: '', group: vaccine }, o || {});
+  }
+
+  function evaluate(input) {
+    const b = input.birth, today = input.today;
+    const A = monthsBetween(b, today);            // âge en mois révolus
+    const Y = Math.floor(A / 12);                  // âge en années révolues
+    const Yf = A / 12;
+    const ageDays = Math.round((today - b) / 864e5);
+    const bYear = b.getFullYear();
+    const born2018 = b >= new Date(2018, 0, 1);
+    const born2023 = b >= new Date(2023, 0, 1);
+    const S = input.sit || {};
+    const at = input.atcd || {};
+    const st = (id) => at[id] || { status: 'unk' };
+    const immuno = !!S.immuno;
+    const preg = !!S.preg;
+    const items = [];
+    const rows = [];
+    const out = {};
+    const push = (x) => items.push(x);
+    const lastAgeOf = (s) => (s && s.last ? monthsBetween(b, s.last) / 12 : null);
+
+    // Fenêtre de dose : renvoie la date au plus tôt pour la prochaine dose
+    const earliest = (s, minMonths) => {
+      if (s && s.last && minMonths) return maxDate(today, addMonths(s.last, minMonths));
+      return today;
+    };
+    const whenTxt = (d) => (d > today ? 'à partir du ' + fmt(d) : 'dès maintenant');
+    // Schéma de rattrapage DTP (tableau 4.5.1) : 3 doses, 2 mois puis 6 mois ; rappel selon l'âge à la dernière dose
+    function dtpCatchup(nDone, first) {
+      const gaps = [0, 2, 6];
+      const dates = []; let d = first;
+      for (let i = nDone; i < 3; i++) { if (i > nDone) d = addMonths(d, gaps[i]); dates.push([i + 1, d]); }
+      const lastD = dates[dates.length - 1][1];
+      const la = monthsBetween(b, lastD) / 12;
+      let next;
+      if (la < 4) next = 'rappel DTCaP à 6 ans';
+      else if (la < 11) next = 'rappel dTcaP entre 11 et 13 ans';
+      else { const F = FIXED_ADULT.find((x) => x >= la + 5); const after = FIXED_ADULT.filter((x) => x > F && x <= 65); next = 'rappel dTcaP à ' + F + ' ans (' + fmtMY(atAge(b, F)) + ')' + (after.length ? ', puis ' + after.join(', ') + ' ans' : '') + (F >= 65 ? ', puis tous les 10 ans' : ', puis tous les 10 ans après 65 ans'); }
+      const txt = dates.map(([k, dd]) => 'dose ' + k + ' : ' + (dd <= today ? 'maintenant' : fmtMY(dd))).join(' · ') + ' · puis ' + next + '.';
+      return { txt, dates, next };
+    }
+    // Statut non renseigné chez le nourrisson : la dose prévue à l'âge actuel (en mois révolus) est à faire,
+    // les doses des âges précédents sont à vérifier dans le carnet.
+    const infantUnk = (vaccine, sched, curLabel, o) => {
+      const cur = sched.filter((m) => m === A);
+      const prev = sched.filter((m) => m < A);
+      if (cur.length) push(item('due', vaccine, curLabel(cur[0]) + (curLabel(cur[0]).startsWith('Rappel') ? ' (si pas encore fait)' : ' (si pas encore faite)'), Object.assign({ when: today }, o, prev.length ? { detail: ((o && o.detail) ? o.detail + ' ' : '') + 'Vérifier aussi les doses précédentes.' } : {})));
+      if (prev.length) push(item('check', vaccine, (prev.length > 1 ? 'Doses de ' : 'Dose de ') + prev.map((m) => m + ' mois').join(', ') + ' : faite' + (prev.length > 1 ? 's' : '') + ' ?', Object.assign({}, o, { detail: '' })));
+    };
+
+    // ===================================================================
+    // 1. DTCaP-Hib-HépB (hexavalent) — nourrisson, rattrapage < 6 ans
+    // ===================================================================
+    if (Y < 6) {
+      const sched = [2, 4, 11];
+      const s = st('hexa');
+      if (A >= 2) rows.push({ id: 'hexa', label: 'DTCaP-Hib-Hépatite B (hexavalent)', kind: 'doses', max: 3, hint: 'Doses reçues (schéma 2, 4, 11 mois)' });
+      const expected = sched.filter((m) => m <= A).length;
+      const prod = 'Hexyon, Infanrix Hexa, Vaxelis';
+      const ob = born2018;
+      const future = sched.filter((m) => m > A);
+      const pushFuture = () => future.forEach((m) => push(item('upcoming', 'DTCaP-Hib-HépB', (m === 11 ? 'Rappel' : 'Dose') + ' hexavalent à ' + m + ' mois', { when: addMonths(b, m), products: prod, oblig: ob })));
+      if (A < 2) pushFuture();
+      else if (s.status === 'ok') {
+        push(item('ok', 'DTCaP-Hib-HépB', 'Hexavalent à jour pour l\'âge', { oblig: ob }));
+        pushFuture();
+      } else if (s.status === 'unk') {
+        infantUnk('DTCaP-Hib-HépB', sched, (m) => (m === 11 ? 'Rappel' : 'Dose') + ' hexavalent de ' + m + ' mois', { oblig: ob, products: prod });
+        pushFuture();
+      } else {
+        const n = s.n || 0;
+        const target = A >= 12 ? 3 : expected;
+        if (n >= 3 || n >= target) {
+          push(item('ok', 'DTCaP-Hib-HépB', n + ' dose(s) reçue(s) : à jour pour l\'âge', { oblig: ob }));
+          // doses futures restantes du schéma
+          sched.slice(n).filter((m) => m > A).forEach((m) => push(item('upcoming', 'DTCaP-Hib-HépB', 'Dose hexavalent à ' + m + ' mois', { when: addMonths(b, m), products: prod, oblig: ob })));
+        } else {
+          const remaining = 3 - n;
+          const interval = n === 0 ? 0 : n === 1 ? 2 : 6; // tableau 4.5 : 2 mois puis 6 mois
+          const d = earliest(s, interval);
+          const cu = dtpCatchup(n, d);
+          let det = cu.txt;
+          if (A >= 12) det += ' Hib : une seule dose suffit après 12 mois (pas au-delà de 5 ans). Hépatite B : 3 doses. Vaccins combinés selon l\'AMM pour l\'âge, sinon DTCaP, Hib et hépatite B séparés.';
+          push(item('due', 'DTCaP-Hib-HépB', 'Compléter la primovaccination : dose n°' + (n + 1) + ' ' + whenTxt(d), { detail: det, products: prod, oblig: ob, when: d }));
+        }
+      }
+    }
+
+    // ===================================================================
+    // 2. Diphtérie-Tétanos-Polio(-Coqueluche) : rappels enfant → adulte
+    // ===================================================================
+    (function dtp() {
+      const s = st('dtp');
+      if (Y >= 6) rows.push({ id: 'dtp', label: 'Diphtérie-Tétanos-Polio(-Coqueluche)', kind: 'dtp', hint: 'Date du dernier rappel' });
+      const prodChild = 'Tetravac-acellulaire (DTCaP)';
+      const prodAd = 'Boostrix Tetra, Repevax (dTcaP)';
+      const noteAd = 'Revaxis (dTP) n\'étant plus commercialisé, les rappels adultes se font avec un dTcaP (valence coqueluche incluse).';
+      const ob = false;
+
+      // Liste des rendez-vous à venir à partir d'un âge donné
+      const kidRdv = [{ a: 6, t: 'Rappel DTCaP à 6 ans', p: prodChild }, { a: 11, t: 'Rappel dTcaP entre 11 et 13 ans', p: prodAd }];
+      const nextAdult = (fromAge) => FIXED_ADULT.find((F) => F >= fromAge);
+      const pushAdultUpcoming = (F) => {
+        if (F == null) return;
+        push(item('upcoming', 'dTcaP', 'Rappel dTcaP à ' + F + ' ans', { when: atAge(b, F), products: prodAd, detail: noteAd }));
+      };
+
+      if (Y < 6) {
+        if (Y < 6) push(item('upcoming', 'DTCaP', 'Rappel DTCaP à 6 ans', { when: atAge(b, 6), products: prodChild }));
+        return;
+      }
+
+      // Primovaccination absente / incomplète
+      if (s.status === 'inc' && s.primo) {
+        const n = s.n || 0;
+        const tot = 3;
+        const interval = n === 0 ? 0 : n === 1 ? 2 : 6;
+        const d = earliest(s, interval);
+        const cu = dtpCatchup(n, d);
+        push(item('due', 'DTCaP / dTcaP', 'Primovaccination de rattrapage : ' + (tot - n) + ' dose' + (tot - n > 1 ? 's' : '') + (n ? ' (les ' + n + ' doses reçues comptent)' : ''), {
+          detail: cu.txt + ' ' + (Y >= 14 ? 'À partir de 14 ans : dTcaP (dTP non disponible).' : 'Entre 6 et 13 ans : DTCaP.') + ' Doses à faire = doses nécessaires pour l\'âge actuel moins doses reçues avec preuve, jamais plus qu\'une primovaccination à cet âge. Statut inconnu (aucune preuve) : la HAS propose 1 dose puis un dosage des anticorps antitétaniques 4 à 8 semaines après, pour décider de la suite.',
+          products: Y >= 14 ? prodAd : prodChild, when: d,
+        }));
+        return;
+      }
+
+      const L = lastAgeOf(s); // âge au dernier rappel (ans, décimal)
+
+      // Entourage d'un futur nourrisson : dTcaP maintenant si dernier vaccin coqueluche > 5 ans ou inconnu
+      if (S.cocoon && Y >= 11) {
+        if (L != null && Yf - L < 5) {
+          push(item('ok', 'dTcaP', 'Coqueluche : dernier rappel il y a moins de 5 ans, pas de dose pour le cocooning'));
+        } else {
+          const nx = FIXED_ADULT.find((F) => F > Yf + 5);
+          push(item('due', 'dTcaP', 'Rappel dTcaP maintenant : entourage d\'un futur nourrisson (cocooning)', {
+            products: prodAd, when: today,
+            detail: (L != null ? 'Dernier rappel il y a ' + Math.floor(Yf - L) + ' ans. ' : 'Date du dernier rappel inconnue. ') + 'Le cocooning s\'applique si la mère n\'a pas été vaccinée pendant la grossesse ou a accouché moins d\'un mois après sa vaccination. Ce rappel compte comme rappel dTcaP : le suivant est décalé.',
+          }));
+          out.dtp = 'Rappel dTcaP maintenant (cocooning), puis prochain rappel à ' + nx + ' ans, soit en ' + fmtMY(atAge(b, nx)) + '.';
+          pushAdultUpcoming(nx);
+          return;
+        }
+      }
+
+      // -------- Enfant / adolescent (6 à 24 ans) --------
+      if (Y < 25) {
+        let dueNow = null;
+        if (s.status === 'unk') {
+          if (Y === 6) push(item('due', 'DTCaP', 'Rappel DTCaP de 6 ans (si pas encore fait)', { products: prodChild, when: today }));
+          else if (Y < 11) push(item('check', 'DTCaP', 'Rappel de 6 ans fait ?', { products: prodChild }));
+          else if (Y < 14) { push(item('due', 'dTcaP', 'Rappel dTcaP de 11-13 ans (si pas encore fait)', { products: prodAd, when: today })); push(item('check', 'DTCaP', 'Rappel de 6 ans fait ?', { products: prodChild })); }
+          else push(item('check', 'dTcaP', 'Rappel de 11-13 ans reçu ? Sinon rattrapage dTcaP maintenant', { products: prodAd }));
+          if (Y < 11) push(item('upcoming', 'dTcaP', 'Rappel dTcaP entre 11 et 13 ans', { when: atAge(b, 11), products: prodAd }));
+          pushAdultUpcoming(25);
+          return;
+        }
+        if (s.status === 'ok' && L == null) {
+          push(item('ok', 'DTCaP / dTcaP', 'Rappels à jour pour l\'âge'));
+          if (Y < 11) push(item('upcoming', 'dTcaP', 'Rappel dTcaP entre 11 et 13 ans', { when: atAge(b, 11), products: prodAd }));
+          pushAdultUpcoming(25);
+          return;
+        }
+        const LL = L != null ? L : (Y >= 11 ? 11 : 6); // "à jour" + date
+        if (Y < 11) {
+          if (LL < 4) dueNow = { t: 'Rappel DTCaP de 6 ans à faire', p: prodChild, d: 'Rappel suivant entre 11 et 13 ans.' };
+          if (dueNow) push(item('due', 'DTCaP', dueNow.t, { products: dueNow.p, detail: dueNow.d, when: today }));
+          else push(item('ok', 'DTCaP', 'Rappel de 6 ans fait'));
+          push(item('upcoming', 'dTcaP', 'Rappel dTcaP entre 11 et 13 ans', { when: atAge(b, 11), products: prodAd }));
+          pushAdultUpcoming(25);
+          return;
+        }
+        if (L != null) out.dtp = (Y < 11 ? (LL < 4 ? 'Rappel DTCaP de 6 ans à faire maintenant.' : 'Prochain rappel entre 11 et 13 ans.') : LL < 11 ? 'Rappel dTcaP à faire maintenant (rappel de 11-13 ans manquant).' : 'Prochain rappel à ' + FIXED_ADULT.find((F) => F > Y && F >= LL + 5) + ' ans.');
+        if (LL < 11) {
+          push(item('due', 'dTcaP', Y < 14 ? 'Rappel dTcaP de 11-13 ans à faire' : 'Rappel dTcaP de 11-13 ans manquant : rattrapage maintenant', {
+            products: prodAd, when: today,
+            detail: 'Ensuite, rappels à 25, 45, 65 ans puis tous les 10 ans (au moins 5 ans après ce rappel). ' + noteAd,
+          }));
+          pushAdultUpcoming(nextAdult(Y + 5));
+          return;
+        }
+        push(item('ok', 'dTcaP', 'Rappel dTcaP de l\'adolescence fait' + (s.last ? ' (' + fmt(s.last) + ')' : '')));
+        pushAdultUpcoming(FIXED_ADULT.find((F) => F > Y && F >= LL + 5));
+        return;
+      }
+
+      // -------- Adulte (25 ans et plus) : logique d'âge + délai max --------
+      if (s.status === 'unk') {
+        const F = nextAdult(Y);
+        if (F === Y) push(item('due', 'dTcaP', 'Rappel dTcaP des ' + F + ' ans (sauf rappel il y a moins de 5 ans)', { products: prodAd, detail: noteAd, when: today }));
+        else push(item('check', 'dTcaP', 'Date du dernier rappel à vérifier', {
+          products: prodAd,
+          detail: 'Si le dernier rappel date de plus de ' + (Y >= 65 ? '15' : '25') + ' ans (ou est inconnu), faire un rappel dTcaP maintenant, puis reprendre aux âges fixes. ' + noteAd,
+        }));
+        pushAdultUpcoming(nextAdult(Y + 1));
+        return;
+      }
+      if (s.status === 'ok' && L == null) {
+        const F = nextAdult(Y);
+        if (F === Y) push(item('due', 'dTcaP', 'Rappel dTcaP des ' + F + ' ans', { products: prodAd, detail: '« À jour » coché sans date : ce rendez-vous d\'âge reste dû sauf rappel récent (< 5 ans). ' + noteAd, when: today }));
+        else push(item('ok', 'dTcaP', 'Rappels déclarés à jour'));
+        pushAdultUpcoming(nextAdult(Y + 1));
+        return;
+      }
+      // Date connue : algorithme du tableau 4.7.b
+      const dtpSum = (t) => { out.dtp = t; };
+      const cand = FIXED_ADULT.find((F) => F >= Y && F >= L + 5);
+      // écart maximal toléré jusqu'au rendez-vous visé : 25 ans jusqu'au rappel de 65 ans, 15 ans au-delà
+      const maxGap = cand != null && cand > 65 ? 15 : 25;
+      if (cand != null && cand - L > maxGap) {
+        push(item('due', 'dTcaP', 'Rappel dTcaP maintenant (dernier rappel il y a ' + Math.floor(Yf - L) + ' ans)', {
+          products: prodAd, when: today,
+          detail: 'Le prochain rendez-vous d\'âge (' + cand + ' ans) serait à plus de ' + maxGap + ' ans du dernier rappel : rappel immédiat, puis prochain âge fixe situé au moins 5 ans plus tard. ' + noteAd,
+        }));
+        dtpSum('Rappel maintenant : le rendez-vous de ' + cand + ' ans tomberait ' + Math.round(cand - L) + ' ans après le dernier rappel (maximum ' + maxGap + ' ans). Ensuite à ' + nextAdult(Y + 5) + ' ans, soit en ' + fmtMY(atAge(b, nextAdult(Y + 5))) + '.');
+        pushAdultUpcoming(nextAdult(Y + 5));
+      } else if (cand === Y) {
+        dtpSum('Rappel maintenant (rendez-vous des ' + cand + ' ans). Ensuite à ' + nextAdult(Y + 5) + ' ans, soit en ' + fmtMY(atAge(b, nextAdult(Y + 5))) + '.');
+        push(item('due', 'dTcaP', 'Rappel dTcaP des ' + cand + ' ans', { products: prodAd, when: today, detail: noteAd }));
+        pushAdultUpcoming(nextAdult(Y + 5));
+      } else {
+        push(item('ok', 'dTcaP', 'Dernier rappel le ' + fmt(s.last) + ' : pas de rappel à faire'));
+        dtpSum('Prochain rappel à ' + cand + ' ans, soit en ' + fmtMY(atAge(b, cand)) + (FIXED_ADULT.find((F) => F >= Y) !== cand ? ' (le rendez-vous de ' + FIXED_ADULT.find((F) => F >= Y) + ' ans tombe moins de 5 ans après le dernier rappel)' : ''));
+        pushAdultUpcoming(cand);
+      }
+    })();
+
+    // Coqueluche : grossesse et cocooning
+    if (preg) {
+      const sa = S.sa != null && S.sa !== '' ? +S.sa : null;
+      if (sa == null) push(item('due', 'Coqueluche (grossesse)', 'dTcaP à chaque grossesse, de préférence entre 20 et 36 SA', { products: 'Boostrix Tetra, Repevax', detail: 'Dès le 2e trimestre. Laisser au moins 2 semaines avec le vaccin VRS (Abrysvo) s\'ils sont faits séparément.' }));
+      else {
+        const d20 = addDays(today, (20 - sa) * 7);
+        if (sa < 20) push(item('upcoming', 'Coqueluche (grossesse)', 'dTcaP pendant la grossesse (à partir de 20 SA)', { when: d20, products: 'Boostrix Tetra, Repevax', detail: 'Fenêtre préférentielle 20-36 SA, à chaque grossesse.' }));
+        else if (sa <= 36) push(item('due', 'Coqueluche (grossesse)', 'dTcaP pendant la grossesse : fenêtre 20-36 SA en cours (' + sa + ' SA)', { when: today, products: 'Boostrix Tetra, Repevax', detail: 'À chaque grossesse. Laisser au moins 2 semaines avec le vaccin VRS (Abrysvo).' }));
+        else push(item('catchup', 'Coqueluche (grossesse)', 'Après 36 SA : dTcaP non fait pendant la grossesse ?', { detail: 'Si la mère n\'est pas vaccinée ou accouche moins d\'un mois après sa vaccination, protéger le nourrisson par la stratégie du cocooning (entourage).' }));
+      }
+    }
+
+    // ===================================================================
+    // 3. Pneumocoque
+    // ===================================================================
+    (function pneumo() {
+      const prodInf = 'Prevenar 13, Vaxneuvance';
+      const prodAd = 'Capvaxive (à privilégier, HAS 2026), Prevenar 20';
+      if (A < 24) {
+        const s = st('pcv');
+        const sched = [2, 4, 11];
+        const ob = born2018;
+        if (A >= 2) rows.push({ id: 'pcv', label: 'Pneumocoque nourrisson', kind: 'doses', max: 3, hint: 'Doses reçues (2, 4, 11 mois)' });
+        const expected = sched.filter((m) => m <= A).length;
+        const future = (from) => sched.slice(from).filter((m) => m > A).forEach((m) => push(item('upcoming', 'Pneumocoque', (m === 11 ? 'Rappel' : 'Dose') + ' pneumocoque à ' + m + ' mois', { when: addMonths(b, m), products: prodInf, oblig: ob })));
+        if (A < 2) return future(0);
+        if (s.status === 'ok') { push(item('ok', 'Pneumocoque', 'À jour pour l\'âge', { oblig: ob })); return future(expected); }
+        if (s.status === 'unk') { infantUnk('Pneumocoque', sched, (m) => (m === 11 ? 'Rappel' : 'Dose') + ' pneumocoque de ' + m + ' mois', { oblig: ob, products: prodInf }); return future(expected); }
+        const n = s.n || 0;
+        if (A < 12) {
+          if (n >= expected) { push(item('ok', 'Pneumocoque', 'À jour pour l\'âge', { oblig: ob })); return future(n); }
+          const d = earliest(s, n === 0 ? 0 : 2);
+          push(item('due', 'Pneumocoque', 'Dose n°' + (n + 1) + ' ' + whenTxt(d), { products: prodInf, oblig: ob, when: d, detail: 'Schéma 2 + 1 : 2 doses à 2 mois d\'intervalle (2 et 4 mois), rappel entre 11 et 15 mois, au moins 2 mois après la 2e dose. Non vacciné à 7-11 mois : 2 doses à 2 mois d\'intervalle, rappel 1 an plus tard.' }));
+          return;
+        }
+        // 12-23 mois
+        if (n >= 3) { push(item('ok', 'Pneumocoque', 'Schéma complet', { oblig: ob })); return; }
+        const ages = (s.ages || []).slice().sort((x, y) => x - y);
+        const lastD = ages.length ? addMonths(b, ages[ages.length - 1]) : null;
+        const after2 = (dt) => (dt ? maxDate(today, addMonths(dt, 2)) : today);
+        const when = (dt) => (dt <= today ? 'maintenant' : fmtMY(dt));
+        let steps = [], det;
+        if (n === 0) {
+          const d1 = today, d2 = addMonths(d1, 2);
+          steps = ['dose 1 : maintenant', 'dose 2 : ' + when(d2)];
+          det = 'Non vacciné entre 12 et 23 mois : 2 doses à au moins 2 mois d\'intervalle, sans rappel.';
+        } else if (ages.length && ages[0] >= 12) {
+          steps = ['dose 2 : ' + when(after2(lastD))];
+          det = '1re dose faite après 12 mois : 2 doses au total, à au moins 2 mois d\'intervalle.';
+        } else if (n === 1) {
+          const d2 = after2(lastD), d3 = addMonths(d2, 2);
+          steps = ['dose 2 : ' + when(d2), 'rappel : ' + when(d3)];
+          det = '1 dose reçue avant 12 mois : chaque dose compte. 2e dose, puis rappel au moins 2 mois après.';
+        } else {
+          steps = ['rappel : ' + when(after2(lastD))];
+          det = '2 doses reçues avant 12 mois : il manque le rappel, à faire après 12 mois et au moins 2 mois après la 2e dose (idéalement entre 11 et 15 mois).';
+        }
+        if (!s.ages) { steps = []; det = n === 1 ? 'Si la 1re dose a été faite avant 12 mois : 2e dose puis rappel, chacun à au moins 2 mois. Si après 12 mois : 1 dose, au moins 2 mois après.' : 'Si les 2 doses ont été faites avant 12 mois : 1 rappel, au moins 2 mois après la 2e. Si la 1re a été faite après 12 mois : schéma complet.'; }
+        push(item('due', 'Pneumocoque', steps.length ? 'Rattrapage pneumocoque : ' + steps.join(' · ') : 'Rattrapage pneumocoque (12-23 mois)', { detail: det + ' Pas de rattrapage après 2 ans sans facteur de risque.', products: prodInf, oblig: ob, when: today }));
+        return;
+      }
+      const risk = !!S.comorb || immuno;
+      if (Y >= 65 || (Y >= 18 && risk)) {
+        const s = st('pcvad');
+        rows.push({ id: 'pcvad', label: 'Pneumocoque adulte (Prevenar 20 ou Capvaxive)', kind: 'yn', hint: 'Déjà reçu ?' });
+        const lab = Y >= 65 ? '65 ans et plus' : 'adulte à risque, si pathologie de la liste pneumocoque †';
+        const det = 'Dose unique. Déjà vacciné par VPC13 seul ou VPP23 seul : au moins 1 an après. Séquence VPC13 puis VPP23 : au moins 5 ans après le VPP23.';
+        if (s.status === 'ok') push(item('ok', 'Pneumocoque', 'Dose unique reçue'));
+        else if (s.status === 'unk') push(item('due', 'Pneumocoque', Y === 65 ? 'Dose unique à 65 ans (si pas encore faite)' : Y > 65 ? 'Dose unique (' + lab + '), sauf si déjà reçue' : 'Pneumocoque : dose unique (' + lab + '), sauf si déjà reçue', { products: prodAd, detail: det, when: Y === 65 ? today : null }));
+        else push(item('due', 'Pneumocoque', 'Dose unique de vaccin pneumococcique (' + lab + ')', { products: prodAd, detail: det, when: today }));
+        return;
+      }
+      if (Y >= 2 && Y < 18 && risk) {
+        push(item('info', 'Pneumocoque', 'Enfant à risque : schéma spécifique (VPC puis VPP23)', { detail: 'Voir le chapitre pneumocoque du calendrier pour le schéma selon l\'âge et le risque.' }));
+      }
+      if (Y < 65) push(item('upcoming', 'Pneumocoque', 'Pneumocoque : dose unique à 65 ans', { when: atAge(b, 65), products: prodAd }));
+    })();
+
+    // ===================================================================
+    // 4. Méningocoques B et ACWY
+    // ===================================================================
+    (function meningo() {
+      const pB = 'Bexsero';
+      const pACWY = 'Nimenrix, MenQuadfi, Menveo';
+      const obM = born2023;
+      // ---- MenB ----
+      if (Y < 5) {
+        const s = st('menb');
+        if (A >= 3) rows.push({ id: 'menb', label: 'Méningocoque B', kind: 'doses', max: 3, hint: 'Doses reçues (3, 5, 12 mois)' });
+        const sched = [3, 5, 12];
+        const future = (from) => sched.slice(from).filter((m) => m > A).forEach((m) => push(item('upcoming', 'Méningocoque B', (m === 12 ? 'Rappel' : 'Dose') + ' MenB à ' + m + ' mois', { when: addMonths(b, m), products: pB, oblig: obM })));
+        if (A < 24) {
+          const expected = sched.filter((m) => m <= A).length;
+          if (A < 3) future(0);
+          else if (s.status === 'ok') { push(item('ok', 'Méningocoque B', 'À jour pour l\'âge', { oblig: obM })); future(expected); }
+          else if (s.status === 'unk') { infantUnk('Méningocoque B', sched, (m) => (m === 12 ? 'Rappel' : 'Dose') + ' MenB de ' + m + ' mois', { products: pB, oblig: obM }); future(expected); }
+          else {
+            const n = s.n || 0;
+            if (n >= 3 || n >= expected) { push(item('ok', 'Méningocoque B', 'À jour pour l\'âge', { oblig: obM })); future(n); }
+            else {
+              if (s.ages && !s.miss) {
+                const d = earliest(s, 2);
+                push(item('due', 'Méningocoque B', 'Dose n°' + (n + 1) + ' ' + whenTxt(d), { products: pB, oblig: obM, when: d }));
+              } else {
+              // Chaque dose compte : schéma selon l'âge à la 1re dose reçue (RCP Bexsero)
+              const ages = (s.ages || []).slice().sort((x, y) => x - y);
+              const a0 = ages.length ? ages[0] : A;
+              const lastM = ages.length ? ages[ages.length - 1] : null;
+              const steps = [];
+              let cur = lastM != null ? maxDate(today, addMonths(b, lastM + 2)) : today;
+              let lastPrim = lastM != null ? addMonths(b, lastM) : null;
+              for (let k = Math.min(n, 2); k < 2; k++) {
+                steps.push('dose ' + (k + 1) + ' : ' + (cur <= today ? 'maintenant' : fmtMY(cur)));
+                lastPrim = cur; cur = addMonths(cur, 2);
+              }
+              let boost;
+              if (a0 < 6) boost = maxDate(addMonths(b, 12), addMonths(lastPrim, 6));
+              else if (a0 < 12) boost = maxDate(addMonths(b, 12), addMonths(lastPrim, 2));
+              else boost = addMonths(lastPrim, 12);
+              boost = maxDate(boost, today);
+              steps.push('rappel : ' + (boost <= today ? 'maintenant' : fmtMY(boost)));
+                      push(item('due', 'Méningocoque B', 'Rattrapage MenB : ' + steps.join(' · '), {
+                products: pB, oblig: obM, when: today,
+                detail: (n ? n + ' dose' + (n > 1 ? 's' : '') + ' reçue' + (n > 1 ? 's' : '') + ' : chaque dose compte, on ne recommence pas. ' : '') + (a0 < 6 ? 'Début entre 2 et 5 mois : 2 doses à au moins 2 mois d\'intervalle, rappel entre 12 et 15 mois et au moins 6 mois après la 2e.' : a0 < 12 ? 'Début entre 6 et 11 mois : 2 doses à au moins 2 mois d\'intervalle, rappel la 2e année et au moins 2 mois après la 2e.' : 'Début entre 12 et 23 mois : 2 doses à au moins 2 mois d\'intervalle, rappel 12 à 23 mois après la 2e.'),
+              }));
+              }
+            }
+          }
+        } else {
+          // 2 à 4 ans révolus : rattrapage transitoire
+          const det = '2 doses à au moins 1 mois d\'intervalle. Rattrapage transitoire des 2-4 ans révolus' + (obM ? ' ; obligatoire pour les enfants nés depuis 2023 non vaccinés avant 2 ans.' : '.');
+          if (s.status === 'ok') push(item('ok', 'Méningocoque B', 'Vacciné'));
+          else if (s.status === 'unk') push(item('check', 'Méningocoque B', 'Vacciné contre le méningocoque B ? Sinon rattrapage (2-4 ans)', { products: pB, detail: det, oblig: obM }));
+          else {
+            const n = s.n || 0;
+            if (n >= 2) push(item('ok', 'Méningocoque B', n + ' doses reçues'));
+            else { const d = earliest(s, 1); push(item('due', 'Méningocoque B', 'Rattrapage MenB : ' + (2 - n) + ' dose(s), ' + whenTxt(d), { products: pB, detail: det, oblig: obM, when: d })); }
+          }
+        }
+      } else if (Y >= 15 && Y < 25) {
+        const s = st('menb');
+        rows.push({ id: 'menb', label: 'Méningocoque B (15-24 ans)', kind: 'doses', max: 2, hint: 'Doses reçues' });
+        const det = 'Vaccination pouvant être proposée de 15 à 24 ans (pas de recommandation généralisée). Bexsero : 2 doses à au moins 1 mois d\'intervalle.';
+        if (s.status === 'ok' || (s.status === 'inc' && (s.n || 0) >= 2)) push(item('ok', 'Méningocoque B', 'Vacciné'));
+        else push(item('catchup', 'Méningocoque B', 'Peut être proposée (15-24 ans) : 2 doses', { products: pB, detail: det }));
+      } else if (Y >= 5 && Y < 15) {
+        push(item('upcoming', 'Méningocoque B', 'MenB pouvant être proposée de 15 à 24 ans', { when: atAge(b, 15), products: pB }));
+      }
+
+      // ---- ACWY ----
+      if (Y < 5) {
+        const s = st('acwy');
+        if (A >= 6) rows.push({ id: 'acwy', label: 'Méningocoques ACWY', kind: 'doses', max: 2, hint: 'Doses reçues (6 et 12 mois)' });
+        const sched = [6, 12];
+        const future = (from) => sched.slice(from).filter((m) => m > A).forEach((m) => push(item('upcoming', 'Méningocoques ACWY', (m === 12 ? 'Rappel' : 'Dose') + ' ACWY à ' + m + ' mois', { when: addMonths(b, m), products: 'Nimenrix', oblig: obM })));
+        if (A < 24) {
+          const expected = sched.filter((m) => m <= A).length;
+          if (A < 6) future(0);
+          else if (s.status === 'ok') { push(item('ok', 'Méningocoques ACWY', 'À jour pour l\'âge', { oblig: obM })); future(expected); }
+          else if (s.status === 'unk') { infantUnk('Méningocoques ACWY', sched, (m) => (m === 12 ? 'Rappel' : 'Dose') + ' ACWY de ' + m + ' mois', { products: 'Nimenrix', oblig: obM }); future(expected); }
+          else {
+            const n = s.n || 0;
+            if (n >= expected) { push(item('ok', 'Méningocoques ACWY', 'À jour pour l\'âge', { oblig: obM })); future(n); }
+            else if (A < 12) push(item('due', 'Méningocoques ACWY', 'Dose ACWY dès maintenant, rappel à 12 mois (≥ 2 mois après)', { products: 'Nimenrix', oblig: obM, when: today }));
+            else if (n === 0) push(item('due', 'Méningocoques ACWY', 'Rattrapage : 1 dose ACWY', { products: 'Nimenrix', oblig: obM, when: today, detail: 'Entre 12 et 24 mois, un enfant jamais vacciné reçoit 1 dose.' }));
+            else { const d = earliest(s, 2); push(item('due', 'Méningocoques ACWY', 'Rappel ACWY ' + whenTxt(d) + ' si 1re dose faite avant 12 mois', { products: 'Nimenrix', oblig: obM, when: d })); }
+          }
+        } else {
+          const det = '1 dose, y compris si l\'enfant a déjà été vacciné contre le méningocoque C. Rattrapage transitoire des 2-4 ans révolus' + (obM ? ' ; obligatoire pour les enfants nés depuis 2023 non vaccinés avant 2 ans.' : '.');
+          if (s.status === 'ok') push(item('ok', 'Méningocoques ACWY', 'Vacciné'));
+          else if (s.status === 'unk') push(item('check', 'Méningocoques ACWY', 'Dose ACWY reçue ? Sinon rattrapage (2-4 ans)', { products: pACWY, detail: det, oblig: obM }));
+          else if ((s.n || 0) >= 1) push(item('ok', 'Méningocoques ACWY', 'Dose ACWY reçue'));
+          else push(item('due', 'Méningocoques ACWY', 'Rattrapage ACWY : 1 dose', { products: pACWY, detail: det, oblig: obM, when: today }));
+        }
+        push(item('upcoming', 'Méningocoques ACWY', 'ACWY : 1 dose entre 11 et 14 ans', { when: atAge(b, 11), products: pACWY }));
+      } else if (Y < 11) {
+        push(item('upcoming', 'Méningocoques ACWY', 'ACWY : 1 dose entre 11 et 14 ans', { when: atAge(b, 11), products: pACWY }));
+      } else if (Y < 25) {
+        const s = st('acwy');
+        rows.push({ id: 'acwy', label: 'Méningocoques ACWY (dose à 11 ans ou plus)', kind: 'yn', hint: 'Reçue après 11 ans ?' });
+        if (s.status === 'ok') push(item('ok', 'Méningocoques ACWY', 'Dose de l\'adolescence reçue'));
+        else if (Y < 15) push(item('due', 'Méningocoques ACWY', '1 dose ACWY entre 11 et 14 ans' + (s.status === 'unk' ? ' (si pas encore faite)' : ''), { products: pACWY, detail: 'Quel que soit le statut vaccinal antérieur (y compris MenC ou ACWY dans l\'enfance). Peut être faite avec le HPV, y compris lors de la campagne au collège.', when: today }));
+        else push(item(s.status === 'unk' ? 'check' : 'due', 'Méningocoques ACWY', 'Rattrapage ACWY : 1 dose (15-24 ans)', { products: pACWY, detail: 'Si la dose n\'a pas été faite entre 11 et 14 ans. Jusqu\'au 25e anniversaire.', when: s.status === 'unk' ? null : today }));
+      }
+    })();
+
+    // ===================================================================
+    // 5. Rotavirus
+    // ===================================================================
+    if (A < 8) {
+      const s = st('rota');
+      const det = 'Débuter dès 6 semaines. Schéma terminé avant 6 mois pour Rotarix (2 doses : 2 et 3 mois) ou 8 mois pour RotaTeq (3 doses : 2, 3 et 4 mois).';
+      if (ageDays >= 42) rows.push({ id: 'rota', label: 'Rotavirus', kind: 'doses', max: 3, hint: 'Doses reçues' });
+      if (ageDays < 42) push(item('upcoming', 'Rotavirus', 'Rotavirus : 1re dose à 2 mois', { when: addMonths(b, 2), products: 'Rotarix, RotaTeq', detail: det }));
+      else if (s.status === 'ok') push(item('ok', 'Rotavirus', 'À jour pour l\'âge'));
+      else if (s.status === 'unk') {
+        if (A === 2) push(item('due', 'Rotavirus', '1re dose rotavirus (si pas encore faite)', { products: 'Rotarix, RotaTeq', detail: det, when: today }));
+        else if (A === 3) { push(item('due', 'Rotavirus', '2e dose rotavirus (si pas encore faite)', { products: 'Rotarix, RotaTeq', detail: det, when: today })); push(item('check', 'Rotavirus', 'Dose de 2 mois : faite ? Avec quel vaccin ?', { products: 'Rotarix, RotaTeq' })); }
+        else if (A === 4) { push(item('due', 'Rotavirus', '3e dose rotavirus si schéma RotaTeq (si pas encore faite)', { products: 'RotaTeq', detail: det, when: today })); push(item('check', 'Rotavirus', 'Doses de 2 et 3 mois : faites ? Avec quel vaccin ?', { products: 'Rotarix, RotaTeq' })); }
+        else push(item('check', 'Rotavirus', 'Vaccination rotavirus faite ou débutée ?', { products: 'Rotarix, RotaTeq', detail: det }));
+      }
+      else {
+        const n = s.n || 0;
+        if (n === 0 && A >= 6) push(item('info', 'Rotavirus', 'Rotavirus non débuté : vérifier si le schéma RotaTeq peut encore être terminé avant 8 mois (RCP)', { detail: det }));
+        else push(item(A >= 2 ? 'due' : 'upcoming', 'Rotavirus', 'Rotavirus : dose n°' + (n + 1) + ' (recommandé)', { products: 'Rotarix, RotaTeq', detail: det, when: earliest(s, 1) }));
+      }
+    }
+
+    // ===================================================================
+    // 6. ROR
+    // ===================================================================
+    (function ror() {
+      const p = 'M-M-RvaxPro, Priorix';
+      const ob = born2018;
+      const live = immuno ? 'Vaccin vivant : contre-indiqué en cas d\'immunodépression. ' : '';
+      if (bYear >= 1980) {
+        if (A < 12) {
+          push(item('upcoming', 'ROR', 'ROR : 1re dose à 12 mois', { when: addMonths(b, 12), products: p, oblig: ob }));
+          push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
+          return;
+        }
+        const s = st('ror');
+        rows.push({ id: 'ror', label: 'Rougeole-Oreillons-Rubéole', kind: 'doses', max: 2, hint: 'Doses reçues' });
+        const expected = A < 16 ? 1 : 2;
+        const ci = preg ? 'Contre-indiqué pendant la grossesse : à faire après l\'accouchement. ' : '';
+        const femme = Y >= 12 && Y < 55 ? 'Chez une femme en âge de procréer : éviter une grossesse dans le mois qui suit la vaccination. ' : '';
+        if (s.status === 'ok') {
+          push(item('ok', 'ROR', 'À jour pour l\'âge', { oblig: ob }));
+          if (A < 16) push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
+          return;
+        }
+        if (s.status === 'unk') {
+          if (Y >= 18) push(item((immuno || preg) ? 'ci' : 'catchup', 'ROR', preg ? 'ROR : statut à vérifier ; si besoin, vacciner après l\'accouchement' : 'Sans preuve écrite de 2 doses : 2 doses à au moins 1 mois d\'intervalle, sans sérologie', { products: p, detail: ci + live + femme + 'Objectif : 2 doses au total pour toute personne née depuis 1980 (3 si la 1re dose a été faite avant 12 mois).', oblig: ob }));
+          else if (A === 12) push(item('due', 'ROR', '1re dose ROR de 12 mois (si pas encore faite)', { products: p, oblig: ob, when: today }));
+          else if (A >= 16 && A <= 18) { push(item('due', 'ROR', '2e dose ROR de 16-18 mois (si pas encore faite)', { products: p, oblig: ob, when: today })); push(item('check', 'ROR', 'Dose de 12 mois : faite ?', { products: p, oblig: ob })); }
+          else push(item('check', 'ROR', expected + ' dose(s) attendue(s) (12 mois, 16-18 mois)', { products: p, oblig: ob, detail: 'Sans preuve écrite : 2 doses à au moins 1 mois d\'intervalle, sans sérologie préalable.' }));
+          if (A < 16) push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
+          return;
+        }
+        const n = s.n || 0;
+        if (n >= expected) {
+          push(item('ok', 'ROR', n + ' dose(s) reçue(s)', { oblig: ob }));
+          if (A < 16) push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
+          return;
+        }
+        const d = earliest(s, 1);
+        push(item((immuno || preg) ? 'ci' : 'due', 'ROR', 'Rattrapage ROR : ' + (expected - n) + ' dose(s), ' + whenTxt(d), { products: p, when: d, oblig: ob, detail: ci + live + femme + 'Intervalle minimal d\'1 mois entre les doses. 2 doses au total (3 si la 1re a été faite avant 12 mois).' }));
+        return;
+      }
+      // Né avant 1980
+      if (S.project || preg) {
+        rows.push({ id: 'ror', label: 'Rougeole-Oreillons-Rubéole', kind: 'doses', max: 2, hint: 'Doses reçues' });
+        const s = st('ror');
+        if (s.status === 'inc' && (s.n || 0) === 0) push(item(preg ? 'ci' : 'due', 'ROR', preg ? 'ROR : 1 dose après l\'accouchement (femme née avant 1980 non vaccinée)' : 'ROR : 1 dose (femme née avant 1980 non vaccinée, projet de grossesse)', { products: p, detail: 'Sans sérologie préalable. Éviter une grossesse dans le mois suivant.' }));
+      }
+    })();
+
+    // ===================================================================
+    // 7. HPV
+    // ===================================================================
+    (function hpv() {
+      const p = 'Gardasil 9';
+      if (Y < 11) { push(item('upcoming', 'HPV', 'HPV : 2 doses à partir de 11 ans (filles et garçons)', { when: atAge(b, 11), products: p, detail: 'Campagne de vaccination gratuite au collège (5e).' })); return; }
+      if (Y > 26) return;
+      const s = st('hpv');
+      rows.push({ id: 'hpv', label: 'Papillomavirus (HPV)', kind: 'doses', max: 3, hint: 'Doses reçues', before15: true });
+      if (s.status === 'ok') { push(item('ok', 'HPV', 'Schéma HPV complet')); return; }
+      const det2 = '2 doses espacées de 5 à 13 mois si la 1re dose est faite entre 11 et 14 ans révolus.';
+      const det3 = 'À partir de 15 ans : 3 doses à 0, 2 et 6 mois (au moins 1 mois puis 3 mois entre les doses). Rattrapage jusqu\'à 26 ans révolus.';
+      if (s.status === 'unk') {
+        if (Y < 15) push(item('due', 'HPV', 'HPV : 2 doses entre 11 et 14 ans (si pas encore fait)', { products: p, detail: det2, when: today }));
+        else push(item('catchup', 'HPV', 'Rattrapage HPV jusqu\'à 26 ans révolus si non vacciné', { products: p, detail: det3 }));
+        return;
+      }
+      const n = s.n || 0;
+      const two = Y < 15 || !!s.before15;
+      const total = two ? 2 : 3;
+      if (n >= total) { push(item('ok', 'HPV', 'Schéma HPV complet (' + n + ' doses)')); return; }
+      let gap = 0;
+      if (n >= 1) gap = two ? 5 : (n === 1 ? 1 : 3);
+      // schéma à 3 doses, intervalle standard M0-M2-M6
+      if (!two && n === 1) gap = 2;
+      if (!two && n === 2) gap = 4;
+      const d = earliest(s, gap);
+      push(item(Y < 15 ? 'due' : 'catchup', 'HPV', (Y < 15 ? 'HPV : ' : 'Rattrapage HPV : ') + (total - n) + ' dose(s) restante(s), prochaine ' + whenTxt(d), { products: p, when: d, detail: two ? det2 : det3 }));
+    })();
+
+    // ===================================================================
+    // 8. Hépatite B (rattrapage 6-15 ans ; adulte = à risque)
+    // ===================================================================
+    if (Y >= 6 && Y < 16) {
+      const s = st('hb');
+      rows.push({ id: 'hb', label: 'Hépatite B', kind: 'doses', max: 3, hint: 'Doses reçues' });
+      const p = Y >= 11 ? 'Engerix B10, Engerix B20 (schéma 2 doses 11-15 ans)' : 'Engerix B10';
+      const det = Y >= 11 ? 'Soit 3 doses de vaccin pédiatrique (Engerix B10, 10 µg : M0, M1-2, M6), soit, entre 11 et 15 ans révolus, 2 doses de vaccin adulte (Engerix B20, 20 µg : M0, M6), si le risque d\'exposition pendant le schéma est faible et la 2e dose assurée.' : '3 doses : intervalles de 2 mois puis 6 mois.';
+      if (s.status === 'ok') push(item('ok', 'Hépatite B', 'Vacciné'));
+      else if (s.status === 'unk') push(item('check', 'Hépatite B', 'Vacciné contre l\'hépatite B ? Rattrapage recommandé jusqu\'à 15 ans révolus', { products: p, detail: det }));
+      else {
+        const n = s.n || 0;
+        if (n >= 3) push(item('ok', 'Hépatite B', '3 doses reçues'));
+        else { const d = earliest(s, n === 0 ? 0 : n === 1 ? 2 : 6); push(item('due', 'Hépatite B', 'Rattrapage hépatite B : ' + (n === 0 ? '' : 'compléter, ') + 'prochaine dose ' + whenTxt(d), { products: p, detail: det, when: d })); }
+      }
+    } else if (Y >= 16) {
+      push(item('info', 'Hépatite B', 'Adulte : vaccination ciblée sur les personnes à risque', { detail: 'Exemples : voyageurs en zone d\'endémie, partenaires multiples, usagers de drogues, dialyse, personnes détenues, professionnels exposés au sang.' }));
+    }
+
+    // ===================================================================
+    // 9. Grippe
+    // ===================================================================
+    (function grippe() {
+      const reasons = [];
+      if (Y >= 65) reasons.push('65 ans et plus');
+      if (preg) reasons.push('grossesse (tout trimestre)');
+      if ((S.comorb || immuno) && A >= 6) reasons.push('maladie chronique à risque');
+      if (S.obese && Y >= 2) reasons.push('IMC ≥ 40');
+      if (S.ehpad) reasons.push('résident en établissement');
+      if (S.entourage) reasons.push('entourage d\'un nourrisson < 6 mois à risque ou d\'une personne immunodéprimée');
+      const m = today.getMonth();
+      const season = m >= 9 || m <= 1; // octobre à février
+      const p = Y >= 65 ? 'Efluelda (haute dose) ou Fluad (adjuvanté) de préférence ; dose standard possible' : (A < 24 ? 'Flucelvax possible dès 6 mois (enfant à risque)' : 'Vaccins à dose standard');
+      if (reasons.length) {
+        const s = st('grippe');
+        rows.push({ id: 'grippe', label: 'Grippe (saison en cours)', kind: 'yn', hint: 'Vaccin de la saison reçu ?' });
+        if (s.status === 'ok') push(item('ok', 'Grippe', 'Vaccin de la saison reçu'));
+        else push(item(season ? 'due' : 'upcoming', 'Grippe', 'Grippe : 1 dose chaque automne (' + reasons.join(', ') + ')' + (season ? ' — campagne en cours' + (s.status === 'unk' ? ', si pas encore faite' : '') : ''), { products: p, when: season ? null : new Date(today.getFullYear(), 9, 15), detail: Y >= 65 ? 'Chez les 65 ans et plus, vaccins haute dose ou adjuvantés préférentiels.' : '' }));
+      } else if (Y >= 2 && Y < 18) {
+        push(item('catchup', 'Grippe', 'Grippe : vaccination proposable chaque année (2-17 ans)', { products: 'Vaccins à dose standard' }));
+      }
+      if (Y < 65) push(item('upcoming', 'Grippe', 'Grippe : chaque automne à partir de 65 ans', { when: atAge(b, 65) }));
+    })();
+
+    // ===================================================================
+    // 10. Covid-19
+    // ===================================================================
+    (function covid() {
+      const reasons = [];
+      if (Y >= 65) reasons.push('65 ans et plus');
+      if (S.comorb && A >= 6) reasons.push('comorbidité');
+      if (immuno && A >= 6) reasons.push('immunodépression / très haut risque');
+      if (preg) reasons.push('grossesse (quel que soit le stade)');
+      if (S.ehpad) reasons.push('résident EHPAD/USLD');
+      const spring = Y >= 80 || S.ehpad || immuno;
+      if (reasons.length) {
+        const s = st('covid');
+        rows.push({ id: 'covid', label: 'Covid-19 (campagne en cours)', kind: 'yn', hint: 'Dose de la campagne reçue ?' });
+        const m = today.getMonth();
+        const autumn = m >= 9 || m <= 1;
+        const det = (spring ? 'Une 2e dose au printemps est recommandée' + (immuno ? ' (très haut risque)' : ' (80 ans et plus, EHPAD/USLD)') + ', au moins 3 mois après la dernière injection ou infection. ' : '') + (preg ? 'Vaccins à ARNm préférés pendant la grossesse. ' : 'Vaccin ARNm ou Nuvaxovid (dès 12 ans) adaptés aux souches récentes.');
+        if (s.status === 'ok') push(item('ok', 'Covid-19', 'Dose de la campagne reçue', { detail: det }));
+        else push(item(autumn ? 'due' : 'upcoming', 'Covid-19', 'Covid-19 : 1 dose annuelle à l\'automne (' + reasons.join(', ') + ')' + (autumn && s.status === 'unk' ? ', si pas encore faite' : ''), { products: 'Comirnaty (ARNm), Nuvaxovid', detail: det, when: autumn ? null : new Date(today.getFullYear(), 9, 15) }));
+        if (spring) push(item('upcoming', 'Covid-19', 'Covid-19 : dose de printemps', { when: (function(){ const d = new Date(today.getFullYear(), 3, 1); return d > today ? d : new Date(today.getFullYear() + 1, 3, 1); })(), detail: 'Au moins 3 mois après la dernière injection ou infection.' }));
+      }
+      if (Y < 65) push(item('upcoming', 'Covid-19', 'Covid-19 : chaque automne à partir de 65 ans', { when: atAge(b, 65) }));
+    })();
+
+    // ===================================================================
+    // 11. VRS
+    // ===================================================================
+    (function vrs() {
+      const p = 'Abrysvo, Arexvy, mResvia';
+      if (Y >= 75 || (Y >= 65 && S.respcard)) {
+        const s = st('vrs');
+        rows.push({ id: 'vrs', label: 'VRS (dose unique)', kind: 'yn', hint: 'Déjà reçu ?' });
+        const why = Y >= 75 ? '75 ans et plus' : '65 ans et plus avec pathologie respiratoire ou cardiaque chronique';
+        if (s.status === 'ok') push(item('ok', 'VRS', 'Dose unique reçue (pas de rappel établi)'));
+        const vrsNow = s.status !== 'unk' || Y === 75 || (Y === 65 && S.respcard);
+        if (s.status !== 'ok') push(item(vrsNow ? 'due' : 'check', 'VRS', 'VRS : dose unique (' + why + ')' + (s.status === 'unk' ? (vrsNow ? ' — si pas encore faite' : ' — déjà reçue ?') : ''), { products: p, detail: 'Pas de rappel établi à ce jour. À réaliser en amont de la période épidémique.', when: vrsNow ? today : null }));
+      } else if (Y >= 18) {
+        if (Y < 65) push(item('upcoming', 'VRS', 'VRS : dose unique dès 65 ans si BPCO, insuffisance cardiaque ou autre pathologie respiratoire/cardiaque chronique', { when: atAge(b, 65), products: p }));
+        push(item('upcoming', 'VRS', 'VRS : dose unique à 75 ans', { when: atAge(b, 75), products: p }));
+      }
+      if (preg) {
+        const sa = S.sa != null && S.sa !== '' ? +S.sa : null;
+        const det = 'Abrysvo entre 32 et 36 SA, en amont de la période épidémique (campagne saisonnière). Co-administration possible avec grippe ou Covid ; au moins 2 semaines d\'écart avec le dTcaP. Non recommandé si immunodépression (préférer l\'anticorps monoclonal chez le nourrisson).';
+        if (sa != null && sa < 32) push(item('upcoming', 'VRS (grossesse)', 'VRS maternel : fenêtre 32-36 SA (si période de campagne)', { when: addDays(today, (32 - sa) * 7), products: 'Abrysvo', detail: det }));
+        else if (sa != null && sa <= 36) push(item('due', 'VRS (grossesse)', 'VRS maternel : fenêtre 32-36 SA en cours (si période de campagne)', { products: 'Abrysvo', detail: det, when: today }));
+        else if (sa == null) push(item('catchup', 'VRS (grossesse)', 'VRS maternel entre 32 et 36 SA (si période de campagne)', { products: 'Abrysvo', detail: det }));
+      }
+      if (A < 12) {
+        push(item('info', 'VRS (nourrisson)', 'Nirsevimab (Beyfortus) pour la 1re saison si la mère n\'a pas reçu Abrysvo', { detail: 'Également indiqué si la vaccination maternelle est jugée inefficace : prématurité, naissance moins de 14 jours après la vaccination de la mère.' }));
+      }
+    })();
+
+    // ===================================================================
+    // 12. Zona
+    // ===================================================================
+    if (Y >= 65 || (Y >= 18 && immuno)) {
+      const s = st('zona');
+      rows.push({ id: 'zona', label: 'Zona (Shingrix)', kind: 'doses', max: 2, hint: 'Doses reçues' });
+      const det = '2 doses à 2 mois d\'intervalle (M0, M2) ; la 2e dose peut être faite entre 2 et 6 mois, sans reprendre le schéma si ce délai est dépassé. Après un zona ou un Zostavax : attendre au moins 1 an.' + (immuno ? ' Immunodéprimé : intervalle réductible à 1 mois si besoin.' : '');
+      const why = Y >= 65 ? '65 ans et plus' : 'immunodéprimé 18 ans et plus';
+      if (s.status === 'ok') push(item('ok', 'Zona', 'Schéma Shingrix complet'));
+      else if (s.status === 'unk') push(item(Y === 65 ? 'due' : 'check', 'Zona', Y === 65 ? 'Zona : 2 doses de Shingrix à partir de 65 ans (si pas encore fait)' : 'Zona : 2 doses de Shingrix (' + why + ') — déjà fait ?', { products: 'Shingrix', detail: det, when: Y === 65 ? today : null }));
+      else {
+        const n = s.n || 0;
+        if (n >= 2) push(item('ok', 'Zona', '2 doses reçues'));
+        else { const d = earliest(s, 2); push(item('due', 'Zona', 'Zona : dose n°' + (n + 1) + ' ' + whenTxt(d) + ' (' + why + ')', { products: 'Shingrix', detail: det, when: d })); }
+      }
+    } else if (Y >= 18) {
+      push(item('upcoming', 'Zona', 'Zona : 2 doses de Shingrix à partir de 65 ans', { when: atAge(b, 65), products: 'Shingrix' }));
+    }
+
+    // ===================================================================
+    // 13. BCG, varicelle, situations particulières
+    // ===================================================================
+    if (S.tb && Y < 15) {
+      if (immuno || preg) push(item('ci', 'BCG', 'BCG contre-indiqué (immunodépression ou grossesse)'));
+      else push(item(A >= 1 ? 'due' : 'upcoming', 'BCG', 'BCG recommandé (enfant à risque élevé de tuberculose)', { products: 'BCG AJVaccines', detail: 'Dès 1 mois, possible jusqu\'à 15 ans chez l\'enfant à risque non vacciné. Intradermique : 0,05 mL avant 12 mois, 0,1 mL ensuite.', when: A >= 1 ? today : addMonths(b, 1) }));
+    }
+    if (S.novzv && Y >= 12) {
+      const cible = Y < 50;
+      if (cible) {
+        const det = '2 doses espacées de 4 à 8 semaines ou de 6 à 10 semaines selon le vaccin. Sérologie préalable possible si histoire douteuse.' + (Y >= 12 ? ' Chez une femme : test de grossesse négatif avant, contraception efficace dans le mois qui suit chaque dose.' : '');
+        if (immuno || preg) push(item('ci', 'Varicelle', 'Varicelle : vaccin vivant contre-indiqué (' + (preg ? 'grossesse' : 'immunodépression') + ')'));
+        else push(item('due', 'Varicelle', Y <= 18 ? 'Varicelle : 2 doses (12-18 ans sans antécédent)' : 'Varicelle : 2 doses si femme en âge de procréer sans antécédent (en particulier projet de grossesse)', { products: 'Varivax, Varilrix', detail: det, when: today }));
+      }
+    }
+    if (immuno) {
+      push(item('info', 'Immunodépression', 'Recommandations spécifiques : se référer aux chapitres « personnes immunodéprimées » et « asplénie » du calendrier', { detail: 'Vaccins vivants (ROR, varicelle, BCG, fièvre jaune) contre-indiqués dans la plupart des situations. L\'outil ne couvre pas ces schémas en détail.' }));
+    }
+
+    return { ctx: { A, Y, Yf, ageDays, born2018, born2023, bYear }, items, rows, out };
+  }
+
+  // ---------------- Frise : jalons du calendrier ----------------
+  const MILESTONES = [
+    { a: 2 / 12, l: '2 mois', v: 'Hexavalent · Pneumo · Rota' },
+    { a: 3 / 12, l: '3 mois', v: 'MenB · Rota' },
+    { a: 4 / 12, l: '4 mois', v: 'Hexavalent · Pneumo' },
+    { a: 5 / 12, l: '5 mois', v: 'MenB' },
+    { a: 6 / 12, l: '6 mois', v: 'ACWY' },
+    { a: 11 / 12, l: '11 mois', v: 'Hexavalent · Pneumo' },
+    { a: 1, l: '12 mois', v: 'ROR · ACWY · MenB' },
+    { a: 16 / 12, a2: 18 / 12, l: '16-18 mois', v: 'ROR 2' },
+    { a: 2, a2: 5, l: '2-4 ans', v: 'Rattrapage MenB · ACWY', band: true },
+    { a: 6, l: '6 ans', v: 'DTCaP' },
+    { a: 11, a2: 15, l: '11-14 ans', v: 'dTcaP · HPV · ACWY', band: true },
+    { a: 15, a2: 27, l: '15-26 ans', v: 'Rattrapages HPV · ACWY · MenB', band: true },
+    { a: 25, l: '25 ans', v: 'dTcaP' },
+    { a: 45, l: '45 ans', v: 'dTcaP' },
+    { a: 65, l: '65 ans', v: 'dTcaP · Pneumo · Zona · Grippe · Covid' },
+    { a: 75, l: '75 ans', v: 'dTcaP · VRS' },
+    { a: 85, l: '85 ans', v: 'dTcaP' },
+    { a: 95, l: '95 ans', v: 'dTcaP' },
+  ];
+
+  root.VaxEngine = { evaluate, MILESTONES, addMonths, monthsBetween, fmt, fmtMY, atAge };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* =====================================================================
+   Recommandations vaccinales aux voyageurs (France)
+   Règles : Recommandations sanitaires aux voyageurs du HCSP (éd. 2025, actualisées
+   en juillet 2026). Listes de pays : zones à risque OMS (fièvre jaune, encéphalite
+   japonaise), encéphalite à tiques (Eurasie tempérée), ceinture africaine de la
+   méningite, poliovirus sauvage (Afghanistan, Pakistan).
+   Codes pays : yf 1 = zone d'endémie, 2 = certaines régions seulement, 3 = obligatoire
+   (Guyane) ; je 1 = encéphalite japonaise ; tbe 1 = encéphalite à tiques ;
+   men 1 = ceinture de la méningite, 2 = Arabie saoudite (pèlerinage) ; polio 1 ;
+   hi 1 = pays à haut niveau d'hygiène dans une région à risque ; arbo 1 = dengue
+   ou chikungunya possibles (zone tropicale).
+   ===================================================================== */
+(function (root) {
+  'use strict';
+  const REG = {
+    EUW: { l: 'Europe de l\'Ouest et du Nord', hepA: 0, hepB: 0, typh: 0, rage: 0 },
+    EUE: { l: 'Europe de l\'Est', hepA: 1, hepB: 2, typh: 0, rage: 1 },
+    NAM: { l: 'Amérique du Nord', hepA: 0, hepB: 0, typh: 0, rage: 0 },
+    LAT: { l: 'Amérique centrale et du Sud', hepA: 1, hepB: 2, typh: 1, rage: 1 },
+    CAR: { l: 'Caraïbes', hepA: 1, hepB: 2, typh: 1, rage: 1 },
+    DOM: { l: 'Outre-mer français', hepA: 2, hepB: 2, typh: 0, rage: 0 },
+    AFN: { l: 'Afrique du Nord', hepA: 2, hepB: 2, typh: 1, rage: 1 },
+    AFS: { l: 'Afrique subsaharienne', hepA: 1, hepB: 1, typh: 1, rage: 1 },
+    MO: { l: 'Moyen-Orient', hepA: 1, hepB: 2, typh: 1, rage: 1 },
+    ASS: { l: 'Sous-continent indien', hepA: 1, hepB: 1, typh: 1, rage: 1 },
+    ASE: { l: 'Asie du Sud-Est', hepA: 1, hepB: 1, typh: 1, rage: 1 },
+    ASN: { l: 'Asie de l\'Est', hepA: 1, hepB: 1, typh: 1, rage: 1 },
+    ASC: { l: 'Asie centrale et Caucase', hepA: 1, hepB: 1, typh: 1, rage: 1 },
+    OCE: { l: 'Australie, Nouvelle-Zélande', hepA: 0, hepB: 0, typh: 0, rage: 0 },
+    PAC: { l: 'Îles du Pacifique', hepA: 1, hepB: 1, typh: 1, rage: 0 },
+  };
+  // [nom, région, options]
+  const C = [
+    ['Allemagne', 'EUW', { tbe: 1 }], ['Autriche', 'EUW', { tbe: 1 }], ['Belgique', 'EUW'], ['Chypre', 'EUW'], ['Danemark', 'EUW', { tbe: 1 }],
+    ['Espagne', 'EUW'], ['Finlande', 'EUW', { tbe: 1 }], ['Grèce', 'EUW'], ['Irlande', 'EUW'], ['Islande', 'EUW'], ['Italie', 'EUW', { tbe: 1 }],
+    ['Liechtenstein', 'EUW', { tbe: 1 }], ['Luxembourg', 'EUW'], ['Malte', 'EUW'], ['Norvège', 'EUW', { tbe: 1 }], ['Pays-Bas', 'EUW'],
+    ['Portugal', 'EUW'], ['Royaume-Uni', 'EUW'], ['Suède', 'EUW', { tbe: 1 }], ['Suisse', 'EUW', { tbe: 1 }],
+    ['Albanie', 'EUE'], ['Biélorussie', 'EUE', { tbe: 1 }], ['Bosnie-Herzégovine', 'EUE', { tbe: 1 }], ['Bulgarie', 'EUE'], ['Croatie', 'EUE', { tbe: 1 }],
+    ['Estonie', 'EUE', { tbe: 1 }], ['Hongrie', 'EUE', { tbe: 1 }], ['Lettonie', 'EUE', { tbe: 1 }], ['Lituanie', 'EUE', { tbe: 1 }], ['Macédoine du Nord', 'EUE'],
+    ['Moldavie', 'EUE', { tbe: 1 }], ['Monténégro', 'EUE'], ['Pologne', 'EUE', { tbe: 1 }], ['Roumanie', 'EUE', { tbe: 1 }], ['Russie', 'EUE', { tbe: 1, je: 2 }],
+    ['Serbie', 'EUE', { tbe: 1 }], ['Slovaquie', 'EUE', { tbe: 1 }], ['Slovénie', 'EUE', { tbe: 1 }], ['Tchéquie', 'EUE', { tbe: 1 }], ['Ukraine', 'EUE', { tbe: 1 }],
+    ['Canada', 'NAM'], ['États-Unis', 'NAM'],
+    ['Mexique', 'LAT', { arbo: 1 }], ['Belize', 'LAT', { arbo: 1 }], ['Guatemala', 'LAT', { arbo: 1 }], ['Honduras', 'LAT', { arbo: 1 }], ['Salvador', 'LAT', { arbo: 1 }],
+    ['Nicaragua', 'LAT', { arbo: 1 }], ['Costa Rica', 'LAT', { arbo: 1 }], ['Panama', 'LAT', { yf: 2, arbo: 1 }], ['Colombie', 'LAT', { yf: 1, arbo: 1 }],
+    ['Venezuela', 'LAT', { yf: 1, arbo: 1 }], ['Équateur', 'LAT', { yf: 1, arbo: 1 }], ['Pérou', 'LAT', { yf: 1, arbo: 1 }], ['Bolivie', 'LAT', { yf: 1, arbo: 1 }],
+    ['Brésil', 'LAT', { yf: 1, arbo: 1 }], ['Paraguay', 'LAT', { yf: 1, arbo: 1 }], ['Argentine', 'LAT', { yf: 2, arbo: 1 }], ['Chili', 'LAT', { hi: 1 }],
+    ['Uruguay', 'LAT', { hi: 1 }], ['Guyana', 'LAT', { yf: 1, arbo: 1 }], ['Suriname', 'LAT', { yf: 1, arbo: 1 }],
+    ['Cuba', 'CAR', { arbo: 1 }], ['République dominicaine', 'CAR', { arbo: 1 }], ['Haïti', 'CAR', { arbo: 1 }], ['Jamaïque', 'CAR', { arbo: 1 }],
+    ['Trinité-et-Tobago', 'CAR', { yf: 2, arbo: 1 }],
+    ['Guyane française', 'DOM', { yf: 3, arbo: 1 }], ['Guadeloupe', 'DOM', { arbo: 1 }], ['Martinique', 'DOM', { arbo: 1 }], ['La Réunion', 'DOM', { arbo: 1 }],
+    ['Mayotte', 'DOM', { arbo: 1, typhD: 1 }], ['Polynésie française', 'DOM', { arbo: 1 }], ['Nouvelle-Calédonie', 'DOM', { arbo: 1 }],
+    ['Maroc', 'AFN'], ['Algérie', 'AFN'], ['Tunisie', 'AFN'], ['Libye', 'AFN'], ['Égypte', 'AFN'],
+    ['Sénégal', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Mauritanie', 'AFS', { yf: 1, men: 1 }], ['Mali', 'AFS', { yf: 1, men: 1, arbo: 1 }],
+    ['Burkina Faso', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Niger', 'AFS', { yf: 1, men: 1 }], ['Tchad', 'AFS', { yf: 1, men: 1 }], ['Soudan', 'AFS', { yf: 1, men: 1, arbo: 1 }],
+    ['Soudan du Sud', 'AFS', { yf: 1, men: 1 }], ['Éthiopie', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Érythrée', 'AFS', { yf: 2, men: 1 }], ['Gambie', 'AFS', { yf: 1, men: 1, arbo: 1 }],
+    ['Guinée', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Guinée-Bissau', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Sierra Leone', 'AFS', { yf: 1, arbo: 1 }], ['Liberia', 'AFS', { yf: 1, arbo: 1 }],
+    ['Côte d\'Ivoire', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Ghana', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Togo', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Bénin', 'AFS', { yf: 1, men: 1, arbo: 1 }],
+    ['Nigeria', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Cameroun', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Centrafrique', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Gabon', 'AFS', { yf: 1, arbo: 1 }],
+    ['Congo', 'AFS', { yf: 1, arbo: 1 }], ['République démocratique du Congo', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Guinée équatoriale', 'AFS', { yf: 1, arbo: 1 }],
+    ['Angola', 'AFS', { yf: 1, arbo: 1 }], ['Ouganda', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Kenya', 'AFS', { yf: 1, men: 1, arbo: 1 }], ['Rwanda', 'AFS', { yf: 1, arbo: 1 }],
+    ['Burundi', 'AFS', { yf: 1, arbo: 1 }], ['Tanzanie', 'AFS', { yf: 2, arbo: 1 }], ['Zambie', 'AFS', { yf: 2, arbo: 1 }], ['Somalie', 'AFS', { yf: 2, arbo: 1 }],
+    ['Djibouti', 'AFS', { arbo: 1 }], ['Madagascar', 'AFS', { arbo: 1 }], ['Mozambique', 'AFS', { arbo: 1 }], ['Malawi', 'AFS', { arbo: 1 }], ['Zimbabwe', 'AFS'],
+    ['Namibie', 'AFS'], ['Botswana', 'AFS'], ['Afrique du Sud', 'AFS'], ['Maurice', 'AFS', { arbo: 1 }], ['Seychelles', 'AFS', { arbo: 1 }], ['Comores', 'AFS', { arbo: 1 }],
+    ['Cap-Vert', 'AFS', { arbo: 1 }], ['São Tomé-et-Principe', 'AFS', { yf: 2, arbo: 1 }],
+    ['Arabie saoudite', 'MO', { men: 2 }], ['Émirats arabes unis', 'MO', { hi: 1 }], ['Qatar', 'MO', { hi: 1 }], ['Oman', 'MO'], ['Jordanie', 'MO'], ['Liban', 'MO'],
+    ['Israël', 'MO', { hi: 1 }], ['Iran', 'MO'], ['Irak', 'MO'], ['Turquie', 'MO'], ['Yémen', 'MO', { arbo: 1 }],
+    ['Inde', 'ASS', { je: 1, arbo: 1 }], ['Pakistan', 'ASS', { je: 1, polio: 1, arbo: 1 }], ['Afghanistan', 'ASS', { polio: 1 }], ['Népal', 'ASS', { je: 1, arbo: 1 }],
+    ['Bangladesh', 'ASS', { je: 1, arbo: 1 }], ['Sri Lanka', 'ASS', { je: 1, arbo: 1 }], ['Bhoutan', 'ASS', { je: 1 }], ['Maldives', 'ASS', { arbo: 1 }],
+    ['Thaïlande', 'ASE', { je: 1, arbo: 1 }], ['Vietnam', 'ASE', { je: 1, arbo: 1 }], ['Cambodge', 'ASE', { je: 1, arbo: 1 }], ['Laos', 'ASE', { je: 1, arbo: 1 }],
+    ['Myanmar', 'ASE', { je: 1, arbo: 1 }], ['Malaisie', 'ASE', { je: 1, arbo: 1 }], ['Indonésie', 'ASE', { je: 1, arbo: 1 }], ['Philippines', 'ASE', { je: 1, arbo: 1 }],
+    ['Singapour', 'ASE', { je: 1, hi: 1, arbo: 1 }], ['Brunei', 'ASE', { je: 1, arbo: 1 }], ['Timor oriental', 'ASE', { je: 1, arbo: 1 }],
+    ['Chine', 'ASN', { je: 1, tbe: 1, arbo: 1 }], ['Japon', 'ASN', { je: 1, tbe: 1, hi: 1 }], ['Corée du Sud', 'ASN', { je: 1, hi: 1 }], ['Corée du Nord', 'ASN', { je: 1 }],
+    ['Taïwan', 'ASN', { je: 1, hi: 1, arbo: 1 }], ['Mongolie', 'ASN', { tbe: 1 }],
+    ['Kazakhstan', 'ASC', { tbe: 1 }], ['Kirghizistan', 'ASC', { tbe: 1 }], ['Ouzbékistan', 'ASC'], ['Tadjikistan', 'ASC'], ['Turkménistan', 'ASC'],
+    ['Géorgie', 'ASC'], ['Arménie', 'ASC'], ['Azerbaïdjan', 'ASC'],
+    ['Australie', 'OCE', { je: 2 }], ['Nouvelle-Zélande', 'OCE'],
+    ['Papouasie-Nouvelle-Guinée', 'PAC', { je: 1, arbo: 1 }], ['Fidji', 'PAC', { arbo: 1 }], ['Vanuatu', 'PAC', { arbo: 1 }], ['Samoa', 'PAC', { arbo: 1 }],
+  ];
+  const COUNTRIES = C.map(([n, r, o]) => Object.assign({ n, r }, o || {}));
+  const find = (name) => COUNTRIES.find((c) => c.n.toLowerCase() === String(name || '').trim().toLowerCase());
+
+  // trip = { country, dur: 'court'|'long'|'expat', rough: bool, depart: Date|null }
+  // p = { A (mois), Y (ans), preg, immuno, today }
+  function plan(trip, p) {
+    const c = find(trip.country); if (!c) return null;
+    const R = REG[c.r];
+    const out = []; // { lvl: 'obl'|'rec'|'cond'|'ci'|'maj', v, t, d, prod, delay (jours avant départ) }
+    const add = (lvl, v, t, d, prod, delay) => out.push({ lvl, v, t, d: d || '', prod: prod || '', delay: delay || 0 });
+    const long = trip.dur !== 'court';
+    const expo = long || trip.rough;
+    const { A, Y } = p;
+
+    // Fièvre jaune
+    if (c.yf) {
+      const base = 'Centre de vaccination antiamarile habilité. Dose unique ; certificat valable à vie à partir du 10e jour. Rappel suggéré si vacciné entre 9 et 23 mois ou personne vivant avec le VIH.';
+      if (p.immuno) add('ci', 'Fièvre jaune', 'Vaccin vivant : contre-indiqué en cas d\'immunodépression. Avis spécialisé (centre de vaccinations internationales).', base, 'Stamaril');
+      else if (A < 6) add('ci', 'Fièvre jaune', 'Contre-indiqué avant 6 mois : différer le voyage en zone d\'endémie.', '', 'Stamaril');
+      else if (A < 9) add('cond', 'Fièvre jaune', 'Entre 6 et 9 mois : seulement si le séjour est inévitable et le risque élevé, sur avis d\'un centre de vaccinations internationales.', base, 'Stamaril', 10);
+      else if (c.yf === 3) add('obl', 'Fièvre jaune', 'Obligatoire pour entrer en Guyane, dès 1 an (recommandée dès 9 mois).', base, 'Stamaril', 10);
+      else if (c.yf === 1) add('rec', 'Fièvre jaune', 'Recommandée (pays d\'endémie). Le certificat peut être exigé à l\'entrée : vérifier les exigences du pays.', base + (p.preg ? ' Grossesse : possible à tout terme si le séjour est inévitable.' : ''), 'Stamaril', 10);
+      else add('cond', 'Fièvre jaune', 'Seulement certaines régions du pays : selon l\'itinéraire. Vérifier aussi l\'exigence de certificat.', base, 'Stamaril', 10);
+    }
+    // Méningocoques
+    if (c.men === 2) add('obl', 'Méningocoques ACWY', 'Pèlerinage (Hajj, Omra) : obligatoire dès 2 ans, plus de 10 jours avant l\'arrivée. Valable 5 ans avec un vaccin conjugué.', 'Hors pèlerinage : selon le calendrier habituel.', 'Nimenrix, MenQuadfi, Menveo', 10);
+    if (c.men === 1) add(expo ? 'rec' : 'cond', 'Méningocoques ACWY', 'Ceinture de la méningite : si contact étroit et prolongé avec la population, en saison sèche (environ décembre à juin) ou en période d\'épidémie.', 'Vaccin conjugué tétravalent ; une dose récente faite à l\'adolescence compte.', 'Nimenrix, MenQuadfi, Menveo', 10);
+    // Poliomyélite
+    if (c.polio) add(long ? 'obl' : 'maj', 'Poliomyélite', long ? 'Séjour de 4 semaines ou plus : 1 dose de vaccin polio entre 4 semaines et 12 mois avant le départ, avec certificat (Règlement sanitaire international).' : 'Séjour de moins de 4 semaines : être à jour selon le calendrier.', 'Liste OMS évolutive des pays où circule le poliovirus.', 'Imovax Polio, ou dTcaP (Boostrix Tetra, Repevax)', 0);
+    // Hépatite A
+    if (R.hepA && A >= 12 && !c.hi) add(R.hepA === 1 ? 'rec' : 'cond', 'Hépatite A', R.hepA === 1 ? 'Recommandée quelle que soit la durée et les conditions du séjour.' : 'Conseillée (pays d\'endémicité modérée), surtout si conditions d\'hygiène précaires.', '1 dose idéalement 15 jours avant le départ, 2e dose 6 à 12 mois après (le HCSP admet une dose unique chez l\'enfant et l\'adulte de moins de 40 ans, hors AMM). Sérologie préalable utile si né avant 1945, antécédent d\'ictère ou enfance en zone d\'endémie.', 'Avaxim, Havrix, Vaqta ; Twinrix (A + B) dès 16 ans', 15);
+    // Typhoïde
+    if ((R.typh || c.typhD) && !c.hi && Y >= 2) add(expo ? 'rec' : 'cond', 'Typhoïde', 'Séjour de plus d\'un mois ou dans des conditions d\'hygiène précaires.', '1 injection environ 15 jours avant le départ, dès 2 ans ; revaccination tous les 3 ans si l\'exposition persiste.', 'Typhim Vi (injectable), Vivotif (oral, dès 5 ans)', 15);
+    // Rage
+    if (R.rage && !c.hi) add((trip.dur === 'expat' || trip.rough || Y < 6) ? 'rec' : 'cond', 'Rage', 'Pré-exposition : séjour prolongé ou aventureux, zone isolée (soins difficiles d\'accès), contact avec des animaux ; jeunes enfants dès la marche.', p.immuno ? 'Immunodéprimé : 3 doses (J0, J7, J21 ou J28) puis sérologie.' : '2 doses à J0 et J7 (schéma HCSP 2025 ; l\'édition 2026 privilégie 3 doses, 2 doses si sérologie de contrôle : à vérifier).', 'Rabipur, Vaccin rabique Pasteur', 7);
+    // Encéphalite japonaise
+    if (c.je && A >= 2) add((trip.dur === 'expat' || (long && trip.rough)) ? 'rec' : 'cond', 'Encéphalite japonaise', c.je === 2 ? 'Seulement certaines régions (nord de l\'Australie, extrême-orient russe).' : 'Séjour rural (rizières, élevages porcins), saison des pluies, expatriation ou séjours répétés. Risque très faible en zone urbaine et touristique.', 'Ixiaro : 2 doses à J0 et J28, la 2e au moins 7 jours avant le départ ; schéma accéléré J0-J7 de 18 à 65 ans.', 'Ixiaro', Y >= 18 && Y <= 65 ? 14 : 35);
+    // Encéphalite à tiques
+    if (c.tbe && Y >= 1) add('cond', 'Encéphalite à tiques', 'Séjour en zone rurale ou boisée, jusqu\'à 1 500 m, du printemps à l\'automne, avec activités de plein air.', 'Schéma rapide : Ticovac J0, J14 puis 5 à 12 mois après ; Encepur (dès 12 ans) J0, J7, J21. Départ imminent : 2 doses, la 3e au retour.', Y < 16 ? 'Ticovac enfant (1-15 ans)' : 'Ticovac adulte, Encepur', 14);
+    // Hépatite B
+    if (R.hepB && (trip.dur === 'expat' || (R.hepB === 1 && long))) add('rec', 'Hépatite B', 'Séjours fréquents ou prolongés : à vérifier si non vacciné.', '3 doses à M0, M1, M6 (schéma accéléré possible si départ proche).', 'Engerix B, HBVaxPro ; Twinrix (A + B)', 0);
+    // Dengue, chikungunya
+    if (c.arbo) {
+      if (Y >= 6 && (p.preg || p.immuno)) add('ci', 'Dengue', 'Qdenga est un vaccin vivant : contre-indiqué pendant la grossesse et en cas d\'immunodépression. Renforcer la protection contre les piqûres.', '', 'Qdenga', 0);
+      else if (Y >= 6) add('cond', 'Dengue', 'Si épidémie en cours, ou zone d\'endémie forte et séjour de plus d\'un mois : vaccination recommandée dès 6 ans, sans sérologie préalable. Séjour court hors épidémie : non recommandée.', 'Vérifier la situation épidémique avant le départ.', 'Qdenga', 0);
+      if (Y >= 12 && !p.preg) add('cond', 'Chikungunya', 'Si épidémie ou circulation active dans les 12 derniers mois, et séjour de plus d\'un mois, expatriation ou séjours répétés.', Y >= 65 ? '65 ans et plus : différer le voyage si possible ; sinon Vimkunya uniquement (Ixchiq écarté).' : 'De 12 à 65 ans sans comorbidité : recommandé. Avec comorbidités : différer si possible, sinon Vimkunya. Immunodéprimé : Vimkunya.', 'Vimkunya, Ixchiq', 0);
+      if (p.preg) add('ci', 'Chikungunya', 'Grossesse : vaccination non recommandée ; différer le voyage si possible et renforcer la protection contre les piqûres.', '', '', 0);
+    }
+    // Mise à jour
+    const maj = [];
+    if (A >= 6 && A < 12) maj.push('ROR possible dès 6 mois avant un voyage (dose supplémentaire, puis 2 doses selon le calendrier)');
+    maj.push('ROR (2 doses si né depuis 1980) et dTcaP à jour : voir la frise');
+    add('maj', 'Calendrier', 'Mettre à jour les vaccinations habituelles avant le départ.', maj.join('. ') + '.', '', 0);
+    return { country: c, region: R.l, items: out };
+  }
+  root.Travel = { COUNTRIES, REG, plan, find };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const E = window.VaxEngine;
+  const PAT = !!window.PATIENT;
+  let patMode = 'seul';
+  const NOWLBL = () => (PAT && patMode === 'seul' ? 'À voir avec votre médecin' : 'À faire maintenant');
+const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const parseD = (v) => { if (!v) return null; const [y, m, d] = v.split('-').map(Number); if (!y || !m || !d) return null; return new Date(y, m - 1, d); };
+  const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const t0 = new Date(); const TODAY = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate());
+  $('ref').value = iso(TODAY);
+
+  // st[k] : 'u' non renseigné, 'y' fait (vert), 'n' non fait (rouge)
+  const state = { st: {}, estimated: false, ageUnit: 'y', dtpDate: '', tdur: 'court', rx: {} };
+  let rxInfo = {};
+  let tripPlan = null, tripDepart = null, tripRef = null;
+
+  // ---------------- Rendez-vous du calendrier ----------------
+  // z : 0 nourrisson, 1 enfance-adolescence, 2 adulte
+  const GROUPS = [
+    // [clé, libellé, obligation, spécialités] — obligation : 'h' hexavalent (DTP obligatoire pour tous), 1 nés depuis 2018, 2 nés depuis 2023
+    { id: 'm0', z: 0, m: 0, m2: 1, l: 'Naissance', d: [['vrsmat', 'VRS : vaccin chez la mère (32-36 SA)', 0, 'Abrysvo', 1], ['vrsnn', 'VRS : anticorps chez le nourrisson', 0, 'Beyfortus (nirsevimab), Enflonsia (clesrovimab)', 1]], note: 'Bronchiolite. Beyfortus n\'est pas un vaccin : 1re saison, si la mère n\'a pas reçu Abrysvo (ou naissance moins de 14 jours après, ou prématurité).' },
+    { id: 'm2', z: 0, m: 2, l: '2 mois', d: [['hexa0', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv0', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota0', 'Rotavirus', 0, 'Rotarix (2 doses), RotaTeq (3 doses)']] },
+    { id: 'm3', z: 0, m: 3, l: '3 mois', d: [['menb0', 'Méningocoque B', 2, 'Bexsero'], ['rota1', 'Rotavirus', 0, 'Rotarix, RotaTeq']] },
+    { id: 'm4', z: 0, m: 4, l: '4 mois', d: [['hexa1', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv1', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota2', 'Rotavirus (si RotaTeq)', 0, 'RotaTeq']] },
+    { id: 'm5', z: 0, m: 5, l: '5 mois', d: [['menb1', 'Méningocoque B', 2, 'Bexsero']] },
+    { id: 'm6', z: 0, m: 6, l: '6 mois', d: [['acwy0', 'Méningocoques ACWY', 'acwy', 'Nimenrix']] },
+    { id: 'm11', z: 0, m: 11, l: '11 mois', d: [['hexa2', 'DTCaP-Hib-HépB (rappel)', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv2', 'Pneumocoque (rappel)', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)']], note: 'Pneumocoque : la HAS (juillet 2026) recommande Prevenar 20 à 2, 4 et 6 mois + rappel à 11 mois, pas encore intégré au calendrier ni remboursé chez l\'enfant.' },
+    { id: 'm12', z: 0, m: 12, l: '12 mois', d: [['ror0', 'ROR 1re dose', 1, 'M-M-RvaxPro, Priorix'], ['acwy1', 'Méningocoques ACWY (rappel)', 'acwy', 'Nimenrix'], ['menb2', 'Méningocoque B (rappel)', 2, 'Bexsero']] },
+    { id: 'm16', z: 0, m: 16, l: '16 mois', d: [['ror1', 'ROR 2e dose', 1, 'M-M-RvaxPro, Priorix', 19 / 12, 'Entre 16 et 18 mois']] },
+    { id: 'y2', z: 1, y: 2, l: '2 ans', d: [], note: 'Rattrapage transitoire jusqu\'à 4 ans révolus (veille du 5e anniversaire) si non vacciné : MenB, 2 doses de Bexsero à 1 mois d\'intervalle ; ACWY, 1 dose. Obligatoire pour les enfants nés depuis 2023, recommandé pour ceux nés en 2021-2022.' },
+    { id: 'y6', z: 1, y: 6, l: '6 ans', d: [['dtp6', 'DTCaP', 0, 'Tetravac-acellulaire']] },
+    { id: 'y11', z: 1, y: 11, l: '11 ans', d: [
+      ['dtp11', 'dTcaP', 0, 'Boostrix Tetra, Repevax', 14, 'Entre 11 et 13 ans'],
+      ['acwyado', 'Méningocoques ACWY', 0, 'Nimenrix, MenQuadfi, Menveo', 25, '1 dose entre 11 et 14 ans, même si vacciné dans l\'enfance ; rattrapage jusqu\'à 24 ans révolus'],
+      ['hpv0', 'HPV 1re dose', 0, 'Gardasil 9', 15, 'Entre 11 et 14 ans : schéma à 2 doses'],
+      ['hpv1', 'HPV 2e dose', 0, 'Gardasil 9', 15, '5 à 13 mois après la 1re']] },
+    { id: 'y12', z: 1, y: 12, l: '12 ans', d: [
+      ['vzv', 'Varicelle, si pas d\'antécédent', 0, 'Varivax, Varilrix', 19, 'Entre 12 et 18 ans si pas d\'antécédent clinique (ou histoire douteuse ; sérologie facultative) · 2 doses espacées de 4 à 8 semaines (Varivax) ou 6 à 10 semaines (Varilrix). Fille : test de grossesse négatif avant, contraception le mois suivant chaque dose']] },
+    { id: 'y15', z: 1, y: 15, l: '15 ans', d: [
+      ['hpvrt', 'HPV (rattrapage)', 0, 'Gardasil 9', 27, 'Jusqu\'à 26 ans révolus si pas encore fait · 3 doses (M0, M2, M6) ; 2 doses si la 1re a été faite avant 15 ans'],
+      ['menbado', 'Méningocoque B', 0, 'Bexsero, Trumenba', 25, 'Peut être proposé de 15 à 24 ans (remboursé) · Bexsero : 2 doses à 1 mois ; Trumenba : 2 doses à 6 mois']] },
+    { id: 'y25', z: 2, y: 25, y2: 26, l: '25 ans', d: [['dtp25', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
+    { id: 'y45', z: 2, y: 45, y2: 46, l: '45 ans', d: [['dtp45', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
+    { id: 'y65', z: 2, y: 65, y2: 66, l: '65 ans', d: [['dtp65', 'dTcaP', 0, 'Boostrix Tetra, Repevax'], ['pcvad', 'Pneumocoque (dose unique)', 0, 'Capvaxive (à privilégier, HAS 2026), Prevenar 20', 200, 'Dose unique, à tout âge à partir de 65 ans si pas encore faite'], ['zona0', 'Zona 1re dose', 0, 'Shingrix', 200, 'À tout âge à partir de 65 ans si pas encore fait'], ['zona1', 'Zona 2e dose (M2)', 0, 'Shingrix', 200, '2 mois après la 1re (jusqu\'à 6 mois)']], note: 'Puis grippe (Efluelda, Fluad) et Covid (Comirnaty, Nuvaxovid) chaque automne' },
+    { id: 'y75', z: 2, y: 75, y2: 76, l: '75 ans', d: [['dtp75', 'dTcaP', 0, 'Boostrix Tetra, Repevax'], ['vrs', 'VRS (dose unique)', 0, 'Abrysvo, Arexvy, mResvia', 200, 'Dose unique, à tout âge à partir de 75 ans si pas encore faite']] },
+    { id: 'y85', z: 2, y: 85, y2: 86, l: '85 ans', d: [['dtp85', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
+    { id: 'y95', z: 2, y: 95, y2: 96, l: '95 ans', d: [['dtp95', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
+  ];
+  const ZONES = [{ l: 'Nourrisson', s: '1 colonne = 1 rendez-vous' }, { l: 'Enfance · adolescence', s: '' }, { l: 'Âge adulte', s: '' }];
+  function phase(g, A, Y) {
+    if (g.m != null) { const end = g.m2 || g.m + 1; return A >= end ? 'past' : (A >= g.m ? 'now' : 'fut'); }
+    return Y > g.y ? 'past' : (Y === g.y ? 'now' : 'fut');
+  }
+  function visible() { return true; }
+  // un vaccin « non fait » peut-il encore être rattrapé à l'âge actuel ?
+  function catchable(k, c) {
+    if ((k === 'ror0' || k === 'ror1')) return c.bYear >= 1980;
+    if (/^rota/.test(k)) return c.A < 8;
+    if (k === 'vrsnn') return c.A < 12;
+    if (k === 'vrsmat') return false;
+    if (/^pcv\d/.test(k)) return c.A < 24;
+    if (/^(menb|acwy)\d/.test(k)) return c.Y < 5;
+    if (k === 'menbado' || k === 'acwyado') return c.Y < 25;
+    if (/^hpv/.test(k)) return c.Y < 27;
+    return true;
+  }
+  const keyPhase = {};
+  // statut d'une dose pour le moteur
+  // st[k] : 'y' fait, 'n' non fait, absent = valeur par défaut selon la position sur la frise
+  const openKeys = new Set();
+  const presumed = (k) => keyPhase[k] === 'past' && !openKeys.has(k);
+  const PRIMO = ['hexa0', 'hexa1', 'hexa2'];
+  const primoBroken = () => PRIMO.some((k) => state.st[k] === 'n');
+  function ds(k) {
+    if (state.st[k]) return state.st[k];
+    // sans primovaccination complète, un rappel DTP non coché explicitement n'est pas compté
+    if (/^dtp/.test(k) && primoBroken() && keyPhase[k] === 'past') return 'n';
+    return presumed(k) ? 'y' : 'u';
+  }
+
+  // ---------------- Cases → antécédents du moteur ----------------
+  const DOSE_AGE = { hexa0: 2 / 12, hexa1: 4 / 12, hexa2: 11 / 12, dtp6: 6, dtp11: 11, dtp25: 25, dtp45: 45, dtp65: 65, dtp75: 75, dtp85: 85, dtp95: 95 };
+  function countStatus(keys) {
+    if (!keys.length) return { status: 'unk' };
+    const v = keys.map(ds);
+    const y = v.filter((x) => x === 'y').length;
+    if (v.includes('n')) return { status: 'inc', n: y };
+    if (v.every((x) => x === 'y')) return { status: 'ok', n: y };
+    const lastY = v.lastIndexOf('y');
+    // schéma en cours : doses faites puis seulement la dose de l'âge actuel encore « ? »
+    if (lastY >= 0 && v.slice(0, lastY + 1).every((x) => x === 'y') && keys.slice(lastY + 1).every((k) => keyPhase[k] === 'now')) return { status: 'inc', n: y };
+    return { status: 'unk' };
+  }
+  const yn = (k) => (ds(k) === 'y' ? { status: 'ok' } : ds(k) === 'n' ? { status: 'inc', n: 0 } : { status: 'unk' });
+  function buildAtcd(birth, A, Y) {
+    const at = {};
+    const upTo = (pairs) => pairs.filter(([, m]) => m <= A).map(([k]) => k);
+    at.hexa = countStatus(upTo([['hexa0', 2], ['hexa1', 4], ['hexa2', 11]]));
+    at.pcv = countStatus(upTo([['pcv0', 2], ['pcv1', 4], ['pcv2', 11]])); at.pcv.ages = [['pcv0', 2], ['pcv1', 4], ['pcv2', 11]].filter(([k, m]) => m <= A && ds(k) === 'y').map(([, m]) => m);
+    at.rota = countStatus(upTo([['rota0', 2], ['rota1', 3]]).concat(A >= 4 && ds('rota2') !== 'u' ? ['rota2'] : []));
+    if (Y < 5) { at.menb = countStatus(upTo([['menb0', 3], ['menb1', 5], ['menb2', 12]])); at.menb.ages = [['menb0', 3], ['menb1', 5], ['menb2', 12]].filter(([k, m]) => m <= A && ds(k) === 'y').map(([, m]) => m); at.menb.miss = [['menb0', 3], ['menb1', 5], ['menb2', 12]].some(([k, m]) => m <= A && ds(k) === 'n'); at.acwy = countStatus(upTo([['acwy0', 6], ['acwy1', 12]])); }
+    else { at.menb = ds('menbado') === 'y' ? { status: 'ok' } : { status: 'unk' }; at.acwy = yn('acwyado'); }
+    at.ror = countStatus(upTo([['ror0', 12], ['ror1', 16]]));
+    // date de la dernière dose reçue, pour respecter les intervalles minimaux
+    const lastOf = (pairs) => { const m = pairs.filter(([k, mm]) => mm <= A && ds(k) === 'y').map(([, mm]) => mm); return m.length ? E.addMonths(birth, Math.max(...m)) : null; };
+    [['hexa', [['hexa0', 2], ['hexa1', 4], ['hexa2', 11]]], ['pcv', [['pcv0', 2], ['pcv1', 4], ['pcv2', 11]]], ['rota', [['rota0', 2], ['rota1', 3], ['rota2', 4]]], ['menb', [['menb0', 3], ['menb1', 5], ['menb2', 12]]], ['acwy', [['acwy0', 6], ['acwy1', 12]]], ['ror', [['ror0', 12], ['ror1', 16]]]].forEach(([f, pairs]) => { if (at[f] && at[f].status === 'inc' && !at[f].last && Y < 5) { const l = lastOf(pairs); if (l) at[f].last = l; } });
+    let hp = countStatus(Y >= 11 ? ['hpv0', 'hpv1'] : []);
+    if (ds('hpvrt') === 'y') hp = { status: 'ok' };
+    else if (ds('hpvrt') === 'n') hp = { status: 'inc', n: ['hpv0', 'hpv1'].filter((k) => ds(k) === 'y').length };
+    hp.before15 = ds('hpv0') === 'y'; at.hpv = hp;
+    if (Y >= 1) at.hb = countStatus(['hexa0', 'hexa1', 'hexa2']);
+    const exact = parseD(state.dtpDate);
+    if (exact) at.dtp = { status: 'inc', last: exact };
+    else if (Y >= 6) {
+      const primo = ['hexa0', 'hexa1', 'hexa2'];
+      const boost = ['dtp6', 'dtp11', 'dtp25', 'dtp45', 'dtp65', 'dtp75', 'dtp85', 'dtp95'].filter((k) => DOSE_AGE[k] <= Y);
+      const received = primo.filter((k) => ds(k) === 'y').length + boost.filter((k) => state.st[k] === 'y').length;
+      if (primoBroken() && received < 3) at.dtp = { status: 'inc', primo: true, n: received };
+      else {
+        const isCur = (k) => (k === 'dtp11' ? Y >= 11 && Y < 14 : Y === DOSE_AGE[k]);
+        const seq = primo.concat(boost);
+        let li = -1; seq.forEach((k, i) => { if (ds(k) === 'y') li = i; });
+        const pastAfter = seq.slice(li + 1).filter((k) => !isCur(k));
+        const pastBoost = boost.filter((k) => !isCur(k));
+        const lastPast = pastBoost[pastBoost.length - 1];
+        if (lastPast && ds(lastPast) === 'n') at.dtp = { status: 'inc', last: E.atAge(birth, li >= 0 ? DOSE_AGE[seq[li]] : 11 / 12), est: li < 0 ? 'inconnu' : seq[li] };
+        else if (seq.every((k) => ds(k) === 'u') || pastAfter.some((k) => ds(k) === 'u')) at.dtp = { status: 'unk' };
+        else at.dtp = { status: 'inc', last: E.atAge(birth, li >= 0 ? DOSE_AGE[seq[li]] : 11 / 12) };
+      }
+    }
+    at.pcvad = yn('pcvad'); at.vrs = yn('vrs'); at.grippe = yn('grippe'); at.covid = yn('covid');
+    at.zona = countStatus(Y >= 65 ? ['zona0', 'zona1'] : []);
+    return at;
+  }
+
+  // ---------------- Saisie ----------------
+  function ageToDob() {
+    const v = parseFloat($('agev').value); if (isNaN(v) || v < 0) return;
+    const ref = parseD($('ref').value) || TODAY;
+    const months = state.ageUnit === 'm' ? Math.round(v) : Math.round(v * 12);
+    $('dob').value = iso(E.addMonths(ref, -months)); state.estimated = true; render(true);
+  }
+  $('agev').addEventListener('input', ageToDob);
+  // Curseur d'âge : mois par mois jusqu'à 2 ans, puis année par année jusqu'à 100 ans
+  const idxToMonths = (i) => (i <= 24 ? i : (i - 22) * 12);
+  const monthsToIdx = (m) => (m <= 24 ? m : Math.min(122, Math.floor(m / 12) + 22));
+  function setFromIdx(i) {
+    i = Math.max(0, Math.min(122, i));
+    const ref = parseD($('ref').value) || TODAY;
+    $('dob').value = iso(E.addMonths(ref, -idxToMonths(i))); state.estimated = true; render(true);
+  }
+  let curIdx = 0;
+  $('age-minus').addEventListener('click', () => setFromIdx(curIdx - 1));
+  $('age-plus').addEventListener('click', () => setFromIdx(curIdx + 1));
+  $('ageu').addEventListener('click', (e) => {
+    const bt = e.target.closest('button'); if (!bt) return;
+    state.ageUnit = bt.dataset.u;
+    [...$('ageu').children].forEach((x) => x.setAttribute('aria-pressed', x === bt));
+    ageToDob();
+  });
+  $('dob').addEventListener('input', () => { state.estimated = false; render(true); });
+  $('ref').addEventListener('input', () => render(true));
+  $('morebtn').addEventListener('click', () => { const h = document.querySelector('header'); const o = h.classList.toggle('open'); $('morebtn').setAttribute('aria-expanded', o); updMore(); });
+  function updMore() {
+    const o = document.querySelector('header').classList.contains('open');
+    const on = [...document.querySelectorAll('#sits input[type=checkbox]:checked')].filter((x) => x.closest('label') && !x.closest('label').hidden && getComputedStyle(x.closest('label')).display !== 'none').map((x) => { let s = x.closest('label').querySelector('span').textContent.replace('†', '').trim(); if (x.id === 's-travel' && $('t-country').value.trim()) s = 'Voyage : ' + $('t-country').value.trim(); return s; });
+    const b = $('morebtn'); b.classList.toggle('on', on.length > 0); b.setAttribute('aria-expanded', o);
+    b.innerHTML = '<span class="pl" aria-hidden="true">' + (o ? '−' : on.length ? on.length : '+') + '</span><span class="tx">' +
+      (on.length ? 'Situations particulières : ' + esc(on.join(' · ')) + '<small>' + (o ? 'Fermer' : 'Modifier') + '</small>'
+        : 'Situations particulières' + '<small>Grossesse, maladie chronique, immunodépression, entourage, voyage…</small>') +
+      '</span><span class="ch" aria-hidden="true">' + (o ? '▴' : '▾') + '</span>';
+  }
+  let lastSit = {};
+  $('dtpdate').addEventListener('input', (e) => { state.dtpDate = e.target.value; render(false); });
+  document.querySelectorAll('#sits input[type=checkbox]').forEach((c) => c.addEventListener('change', () => render(false)));
+  $('s-sa').addEventListener('input', () => render(false));
+  $('t-countries').innerHTML = window.Travel.COUNTRIES.map((c) => '<option value="' + esc(c.n) + '"></option>').join('');
+  ['t-country', 't-depart'].forEach((id) => $(id).addEventListener('input', () => render(false)));
+  $('t-rough').addEventListener('change', () => render(false));
+  $('t-dur').addEventListener('click', (e) => { const bt = e.target.closest('button'); if (!bt) return; state.tdur = bt.dataset.v; [...$('t-dur').children].forEach((x) => x.setAttribute('aria-pressed', x === bt)); render(false); });
+  $('reset').addEventListener('click', () => {
+    state.rx = {}; if (!PAT) $('rx-name').value = '';
+    state.st = {}; state.estimated = false; state.dtpDate = ''; $('dtpdate').value = '';
+    document.querySelectorAll('#sits input[type=checkbox]').forEach((c) => (c.checked = false)); $('s-sa').value = ''; $('t-country').value = ''; $('t-depart').value = ''; $('t-rough').checked = false;
+    $('dob').value = ''; $('agev').value = ''; $('ref').value = iso(TODAY);
+    render(true); $('dob').focus();
+  });
+  $('track').addEventListener('change', (e) => {
+
+  });
+  // passé : un appui = non fait, un 2e = retour ; aujourd'hui / délai ouvert : un appui = fait, un 2e = retour
+  // ---------------- Ordonnance ----------------
+  const rxSel = () => Object.keys(state.rx).filter((k) => rxInfo[k]);
+  function rxBar() {
+    const el = document.querySelector('.rxbar'); if (!el) return;
+    if (PAT) { el.innerHTML = ''; return; }
+    const n = rxSel().length, tot = Object.keys(rxInfo).length;
+    if (!tot) { el.innerHTML = ''; return; }
+    el.innerHTML = n
+      ? '<button type="button" class="rxgo" data-rxgo="open">📝 Rédiger l\'ordonnance (' + n + ' vaccin' + (n > 1 ? 's' : '') + ')</button><button type="button" class="rxlink" data-rxgo="none">Tout décocher</button>'
+      : '<span class="rxhint">Touchez « 📝 Ordo » pour ajouter un vaccin à l\'ordonnance</span><button type="button" class="rxlink" data-rxgo="all">Tout sélectionner</button>';
+  }
+  // « Boostrix Tetra, Repevax (dTcaP) » → ['Boostrix Tetra', 'Repevax']
+  const splitProds = (p) => {
+    const out = []; let cur = '', dep = 0;
+    for (const ch of String(p || '')) { if (ch === '(') dep++; if (ch === ')') dep--; if ((ch === ',' || ch === '·') && dep === 0) { out.push(cur); cur = ''; } else cur += ch; }
+    out.push(cur);
+    return [...new Set(out.map((s) => s.replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim()).filter((s) => s && !/^(pas encore|voir)/i.test(s)))];
+  };
+  const DCI = [
+    [/^(DTCaP-Hib-HépB|Primovaccination DT)/, 'vaccin diphtérique, tétanique, coquelucheux acellulaire, poliomyélitique, Haemophilus influenzae b et hépatite B (hexavalent)'],
+    [/^DTCaP/, 'vaccin diphtérique, tétanique, coquelucheux acellulaire, poliomyélitique (DTCaP)'],
+    [/^dTcaP|^Tétanos/, 'vaccin diphtérique, tétanique, coquelucheux acellulaire, poliomyélitique à doses réduites (dTcaP)'],
+    [/^Pneumo/, 'vaccin pneumococcique conjugué'], [/^Méningocoques? ACWY/, 'vaccin méningococcique conjugué ACWY'], [/^Méningocoque B/, 'vaccin méningococcique B'],
+    [/^ROR/, 'vaccin rougeole, oreillons, rubéole'], [/^Rotavirus/, 'vaccin rotavirus oral'], [/^HPV/, 'vaccin papillomavirus 9-valent'], [/^Hépatite B/, 'vaccin hépatite B'],
+    [/^Zona/, 'vaccin zona recombinant adjuvanté'], [/^VRS nourrisson/, 'nirsévimab (anticorps monoclonal anti-VRS)'], [/^VRS/, 'vaccin VRS'], [/^Grippe/, 'vaccin grippal saisonnier'], [/^Covid/, 'vaccin Covid-19'],
+    [/^Varicelle/, 'vaccin varicelle'], [/^Hépatite A/, 'vaccin hépatite A'], [/^Coqueluche/, 'vaccin dTcaP (coqueluche)'],
+  ];
+  const dciOf = (label) => { const m = DCI.find(([re]) => re.test(label)); return m ? m[1] : label.replace(/ : rattrapage$/, '').replace(/ \(.*\)$/, ''); };
+  function openRx() {
+    const ks = rxSel(); if (!ks.length) return;
+    const birth = curBirth, ref = curRef;
+    const rows = ks.map((k) => { const i = rxInfo[k]; const ps = splitProds(i.prod); return { k, label: i.label, dci: dciOf(i.label), prods: ps, sch: i.sch || '' }; });
+    const m = $('rxmodal');
+    m.querySelector('.rxrows').innerHTML = rows.map((x, j) =>
+      '<div class="rxr"><div class="rxl"><b>' + esc(x.label) + '</b>' + (x.sch ? '<small>' + esc(x.sch) + '</small>' : '') + '</div>' +
+      '<label>Spécialité<select data-j="' + j + '" data-f="p">' + x.prods.map((p) => '<option>' + esc(p) + '</option>').join('') + '<option value="">Sans marque (DCI)</option></select></label>' +
+      '<label>Doses<select data-j="' + j + '" data-f="n"><option>1</option><option>2</option><option>3</option></select></label></div>').join('');
+    const gen = () => {
+      const sel = rows.map((x, j) => ({ x, p: m.querySelector('select[data-j="' + j + '"][data-f=p]').value, n: +m.querySelector('select[data-j="' + j + '"][data-f=n]').value }));
+      // regrouper les lignes identiques (ex. zona 1re et 2e dose)
+      const g = []; sel.forEach((s) => { const key = (s.p || s.x.dci); const f = g.find((y) => y.key === key); if (f) f.n += s.n; else g.push({ key, p: s.p, dci: s.x.dci, n: s.n }); });
+      const nm = $('rx-name').value.trim();
+      const L = ['Le ' + E.fmt(ref), '', (nm ? nm : 'Nom, prénom : ') + (state.estimated ? '' : ' — né(e) le ' + E.fmt(birth)), ''];
+      g.forEach((y, j) => L.push((j + 1) + '. ' + (y.p ? y.p.toUpperCase() + ' (' + y.dci + ')' : y.dci.charAt(0).toUpperCase() + y.dci.slice(1)) + ' : ' + y.n + ' dose' + (y.n > 1 ? 's' : '') + '.'));
+      L.push('', 'Injection' + (g.length > 1 || g.some((y) => y.n > 1) ? 's' : '') + ' à réaliser par un professionnel de santé habilité (médecin, infirmier, sage-femme ou pharmacien).');
+      $('rx-text').value = L.join('\n');
+    };
+    m.querySelector('.rxrows').onchange = gen; $('rx-name').oninput = gen;
+    gen(); m.hidden = false; $('rx-text').focus({ preventScroll: true });
+  }
+  if (!PAT) $('rxmodal').addEventListener('click', async (e) => {
+    if (e.target === $('rxmodal') || e.target.closest('[data-rxclose]')) { $('rxmodal').hidden = true; return; }
+    if (e.target.closest('#rx-copy')) {
+      try { await navigator.clipboard.writeText($('rx-text').value); } catch (_) { $('rx-text').select(); document.execCommand('copy'); }
+      $('rx-copy').textContent = 'Copiée ✓'; setTimeout(() => { $('rx-copy').textContent = 'Copier l\'ordonnance'; }, 1600);
+    }
+    if (e.target.closest('#rx-print')) {
+      const w = window.open('', '_blank'); if (!w) return;
+      w.document.write('<pre style="font:15px/1.6 Inter,system-ui,sans-serif;white-space:pre-wrap;margin:40px">' + esc($('rx-text').value) + '</pre>'); w.document.close(); w.focus(); w.print();
+    }
+  });
+  document.addEventListener('keydown', (e) => { if (!PAT && e.key === 'Escape' && !$('rxmodal').hidden) $('rxmodal').hidden = true; });
+
+
+  // ---------------- Barre de défilement en haut de la frise ----------------
+  const tsc = $('topscroll'), th = tsc.firstElementChild, scE = () => $('scroller');
+  function syncTop() {
+    const s = scE(), W = tsc.clientWidth, ratio = s.clientWidth / s.scrollWidth;
+    tsc.style.visibility = ratio >= 1 ? 'hidden' : '';
+    const tw = Math.max(40, W * ratio), max = s.scrollWidth - s.clientWidth;
+    th.style.width = tw + 'px';
+    th.style.left = (max > 0 ? (s.scrollLeft / max) * (W - tw) : 0) + 'px';
+    // couleur du curseur selon la période de la vie au centre de l'écran : nourrisson → enfance → adulte
+    const mid = s.getBoundingClientRect().left + s.clientWidth / 2;
+    const zs = [...document.querySelectorAll('.zone')];
+    let pos = 0;
+    zs.forEach((z, i) => { const r = z.getBoundingClientRect(); if (mid >= r.left) pos = i + Math.min(1, Math.max(0, (mid - r.left) / Math.max(1, r.width))) - 0.5; });
+    pos = Math.max(0, Math.min(2, pos));
+    const C = [[27, 143, 149], [74, 110, 140], [129, 53, 99]];
+    const mix = (a, b, k) => a.map((v, j) => Math.round(v + (b[j] - v) * k));
+    const c = pos <= 1 ? mix(C[0], C[1], pos) : mix(C[1], C[2], pos - 1);
+    const d = c.map((v) => Math.round(v * 0.78));
+    th.style.background = 'linear-gradient(90deg,rgb(' + c.join(',') + '),rgb(' + d.join(',') + '))';
+    tsc.style.background = 'rgba(' + c.join(',') + ',.16)';
+  }
+  scE().addEventListener('scroll', syncTop, { passive: true });
+  window.addEventListener('resize', syncTop);
+  const moveTo = (clientX, grabOffset) => {
+    const s = scE(), r = tsc.getBoundingClientRect(), tw = th.offsetWidth, max = s.scrollWidth - s.clientWidth;
+    const x = Math.min(Math.max(clientX - r.left - grabOffset, 0), r.width - tw);
+    s.style.scrollBehavior = 'auto'; s.scrollLeft = (x / Math.max(1, r.width - tw)) * max; s.style.scrollBehavior = '';
+  };
+  let grab = null;
+  tsc.addEventListener('pointerdown', (e) => {
+    const onThumb = e.target === th;
+    grab = onThumb ? e.clientX - th.getBoundingClientRect().left : th.offsetWidth / 2;
+    moveTo(e.clientX, grab); tsc.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  tsc.addEventListener('pointermove', (e) => { if (grab != null) moveTo(e.clientX, grab); });
+  tsc.addEventListener('pointerup', () => { grab = null; });
+  tsc.addEventListener('pointercancel', () => { grab = null; });
+
+  // ---------------- Navigation dans la frise ----------------
+  const sc0 = $('scroller');
+  const centerOn = (el, smooth) => { if (!el) return; const tr = el.getBoundingClientRect(), sr = sc0.getBoundingClientRect(); sc0.scrollTo({ left: Math.max(0, sc0.scrollLeft + tr.left - sr.left - (el.classList.contains('zone') ? 8 : sc0.clientWidth / 2 - tr.width / 2)), behavior: smooth ? 'smooth' : 'auto' }); };
+  // glisser à la souris (clic maintenu) ; molette verticale → horizontale si Maj ou pavé tactile horizontal (natif)
+  if (matchMedia('(pointer:fine)').matches) {
+    sc0.classList.add('grab');
+    let down = null, moved = false;
+    sc0.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('input,select,textarea')) return; down = { x: e.clientX, l: sc0.scrollLeft }; moved = false; });
+    window.addEventListener('pointermove', (e) => { if (!down) return; const dx = e.clientX - down.x; if (!moved && Math.abs(dx) > 6) { moved = true; sc0.classList.add('dragging'); } if (moved) sc0.scrollLeft = down.l - dx; });
+    window.addEventListener('pointerup', () => { if (!down) return; down = null; setTimeout(() => sc0.classList.remove('dragging'), 0); });
+    sc0.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input,textarea,select')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { sc0.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 300, behavior: 'smooth' }); e.preventDefault(); }
+  });
+  $('track').addEventListener('click', (e) => {
+    const ag = e.target.closest('button.age[data-a], .dot.go[data-a], button.an[data-a]');
+    if (ag) {
+      const ref = parseD($('ref').value) || TODAY;
+      $('dob').value = iso(E.addMonths(ref, -(+ag.dataset.a))); state.estimated = true; render(true); return;
+    }
+    const rb = e.target.closest('button.rx[data-rx]');
+    if (rb) { const k = rb.dataset.rx; if (state.rx[k]) delete state.rx[k]; else state.rx[k] = 1; const on = !!state.rx[k]; rb.classList.toggle('on', on); rb.setAttribute('aria-pressed', on); rb.textContent = on ? '✓ Ordo' : '📝 Ordo'; rxBar(); return; }
+    const rxb = e.target.closest('[data-rxgo]');
+    if (rxb) { const g = rxb.dataset.rxgo; if (g === 'all') { Object.keys(rxInfo).forEach((k) => { state.rx[k] = 1; }); render(false); } else if (g === 'none') { state.rx = {}; render(false); } else openRx(); return; }
+    const tb = e.target.closest('button.tri[data-k]');
+    if (tb && !tb.disabled) {
+      const k = tb.dataset.k;
+      if (state.st[k]) delete state.st[k]; else state.st[k] = ds(k) === 'y' ? 'n' : 'y';
+      render(false, k); return;
+    }
+  });
+
+  // ---------------- Plan (sous la colonne d'aujourd'hui) ----------------
+  const SCHED = { 'DTCaP-Hib-HépB': [2, 4, 11], 'Pneumocoque': [2, 4, 11], 'Méningocoque B': [3, 5, 12], 'Rotavirus': [2, 3, 4], 'Méningocoques ACWY': [6, 12] };
+  let curA = 0;
+  const isCatch = (i) => {
+    const m = /dose n°(\d)/.exec(i.title);
+    if (m && SCHED[i.vaccine] && SCHED[i.vaccine][+m[1] - 1] === curA) return false;
+    return /rattrapage|compléter|manquant|primovaccination|dose n°|maintenant \(dernier/i.test(i.title);
+  };
+  let dtpEst = null;
+  const fixTitle = (t) => (dtpEst ? t.replace(/\(dernier rappel il y a \d+ ans\)/, dtpEst === 'inconnu' ? '(aucun rappel connu)' : '(dernier rappel fait : ' + (DOSE_AGE[dtpEst] >= 1 ? DOSE_AGE[dtpEst] + ' ans' : 'primovaccination') + ')') : t);
+  const pi = (cls, i0) => { const i = Object.assign({}, i0, { title: fixTitle(i0.title) }); return pi2(cls, i); };
+  const pi2 = (cls, i) => '<div class="pi ' + cls + '"><b>' + esc(i.vaccine) + '</b>' + esc(i.title) +
+    (i.detail ? '<div class="d">' + esc(i.detail) + '</div>' : '') + (i.products ? '<div class="p">' + esc(i.products) + '</div>' : '') + '</div>';
+  // ---------- Campagne VRS (bronchiolite) ----------
+  // Campagnes connues ; sinon estimation mi-septembre → fin février (dates fixées chaque année par la DGS)
+  const VRS_CAMPAIGNS = { 2026: { start: new Date(2026, 8, 14), end: new Date(2027, 1, 28), known: true } };
+  function campaign(y) {
+    return VRS_CAMPAIGNS[y] || { start: new Date(y, 8, 15), end: new Date(y + 1, 2, 0), known: false };
+  }
+  let curBirth = null, curRef = null, vrsRow = null, vrsHTML = '', curNowKeys = [];
+  function vrsPlan() {
+    const A = curA, B = curBirth, R = curRef;
+    if (A >= 24) return '';
+    if (ds('vrsnn') === 'y') return '';
+    // saison en cours ou prochaine
+    let y = R.getFullYear();
+    let c = campaign(y);
+    if (R < c.start) { const prev = campaign(y - 1); if (R <= prev.end) { c = prev; y = y - 1; } }
+    const inSeason = R >= c.start && R <= c.end;
+    const dS = (d) => E.fmt(d) + (c.known ? '' : ' (date estimée, fixée chaque année)');
+    const firstSeason = B > new Date(y, 1, 1); // né après le 1er février : pas encore exposé à une saison
+    const prods = 'Beyfortus (nirsevimab), Enflonsia (clesrovimab)';
+    if (ds('vrsmat') === 'y') return pi('chk', { vaccine: 'VRS nourrisson', title: 'Mère vaccinée par Abrysvo pendant la grossesse : pas d\'anticorps, sauf naissance moins de 14 jours après la vaccination ou prématurité.' });
+    if (!firstSeason) return A < 12 ? pi('chk', { vaccine: 'VRS nourrisson', title: '1re saison VRS déjà passée : pas d\'indication en population générale.', detail: 'Enfant à risque (cardiopathie, prématurité, etc.) : Beyfortus possible pour la 2e saison, sur avis spécialisé.' }) : '';
+    if (inSeason) { vrsRow = ['vrsnn', 'VRS nourrisson (bronchiolite)', 0, prods, null, 'Campagne en cours jusqu\'au ' + dS(c.end), 'Anticorps monoclonal, pas un vaccin. Nourrissons nés après le 1er février ' + y + ' ou pendant la campagne, si la mère n\'a pas reçu Abrysvo.']; return ''; }
+    if (false) return pi('rt', { vaccine: 'VRS nourrisson', title: 'À faire maintenant : campagne en cours jusqu\'au ' + dS(c.end) + '.', detail: 'Anticorps monoclonal, pas un vaccin. Nourrissons nés après le 1er février ' + y + ' ou pendant la campagne, si la mère n\'a pas reçu Abrysvo.', products: prods });
+    return pi('now', { vaccine: 'VRS nourrisson', title: 'À planifier : à faire dès l\'ouverture de la campagne, le ' + dS(c.start) + '.', detail: 'Le nourrisson n\'aura pas encore connu de saison VRS : l\'immuniser avant le pic épidémique (novembre-décembre). Anticorps monoclonal, pas un vaccin.', products: prods });
+  }
+
+  const LVL = { obl: ['obl', 'Obligatoire'], rec: ['trec', 'Recommandé'], cond: ['tcond', 'Selon le séjour'], ci: ['obl', 'À éviter'], maj: ['tcond', 'Mise à jour'] };
+  function tripHTML() {
+    const tp = tripPlan, days = tripDepart ? Math.round((tripDepart - tripRef) / 864e5) : null;
+    const durL = { court: 'moins d\'1 mois', long: '1 à 3 mois', expat: 'plus de 3 mois' }[state.tdur];
+    let h = '<h4>Voyage : ' + esc(tp.country.n) + ' · ' + durL + (days != null ? ' · départ dans ' + days + ' j' : '') + '</h4>';
+    ['obl', 'ci', 'rec', 'cond', 'maj'].forEach((lv) => tp.items.filter((i) => i.lvl === lv).forEach((i) => {
+      const warn = days != null && i.delay && days < i.delay ? '<div class="warn">' + (i.delay === 15 ? 'Idéalement ' + i.delay + ' jours avant le départ ; reste utile même plus tard.' : 'Délai court : il faut ' + i.delay + ' jours avant le départ.') + '</div>' : '';
+      h += '<div class="pi ' + LVL[lv][0] + '"><span class="lvl">' + LVL[lv][1] + '</span><b>' + esc(i.v) + '</b>' + esc(i.t) + (i.d ? '<div class="d">' + esc(i.d) + '</div>' : '') + (i.prod ? '<div class="p">' + esc(i.prod) + '</div>' : '') + warn + '</div>';
+    }));
+    // Lien officiel de vérification : fiche pays de France Diplomatie (rubrique santé)
+    const OVR = { 'Guinée-Bissau': 'guinee-bissao' };
+    const slug = OVR[tp.country.n] || tp.country.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’\s]+/g, '-').replace(/[^a-z0-9-]/g, '');
+    const DIP = 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/';
+    const isDom = tp.country.r === 'DOM' || /^DOM/.test(tp.region || '');
+    h += '<div class="tripchk"><b>Vérifier avant le départ (sites officiels)</b><ul>' +
+      (isDom ? '' : '<li><a href="https://www.diplomatie.gouv.fr/fr/information-par-pays/' + slug + '/conseils-aux-voyageurs-sante" target="_blank" rel="noopener">' + esc(tp.country.n) + ' : fiche santé, France Diplomatie</a> (épidémies en cours, obligations d\'entrée). Si la fiche ne s\'ouvre pas : <a href="' + DIP + '" target="_blank" rel="noopener">liste des pays</a>.</li>') +
+      '<li><a href="https://www.sante.fr/node/7327843" target="_blank" rel="noopener">HCSP, recommandations sanitaires aux voyageurs 2026</a> : vaccins, certificat de fièvre jaune par pays, cartes du paludisme.</li></ul></div>';
+    return h;
+  }
+  function todoItems(r) {
+    const isNowDose = (i) => /si pas encore fait/.test(i.title) || (!isCatch(i) && /dose n°/i.test(i.title)) || /^Rappel dTcaP des \d+ ans/.test(i.title) || /^Rappel (DTCaP de 6 ans|dTcaP de 11-13 ans) \(si pas/.test(i.title) || i.vaccine === 'Grippe' || i.vaccine === 'Covid-19';
+    let rt = r.items.filter((i) => (i.cat === 'due' && !isNowDose(i)) || (i.cat === 'ci' && !sitItems.includes(i)) || (i.cat === 'catchup' && /^Rattrapage HPV :/.test(i.title)));
+    const inCol = (i) => carriedVacc.has(i.vaccine) || (curA >= 132 && /^(HPV|Méningocoques ACWY|Méningocoque B)$/.test(i.vaccine)) || i.vaccine === 'Grippe';
+    for (let j = rt.length - 1; j >= 0; j--) if (inCol(rt[j]) || absorbed.has(rt[j]) || (nowVacc.has(rt[j].vaccine) && rt[j].cat !== 'ci')) rt.splice(j, 1);
+    const disc0 = r.items.filter((i) => i.cat === 'catchup' && !rt.includes(i) && !sitItems.includes(i) && !inCol(i) && !(i.vaccine === 'ROR' && ds('ror0') !== 'n' && ds('ror1') !== 'n'));
+    return { rt, disc: disc0 };
+  }
+  function planHTML(r, Y, nUnchecked, nRed) {
+    let h = '<div class="plan">';
+    const season = r.items.filter((i) => (i.vaccine === 'Grippe' || i.vaccine === 'Covid-19') && (i.cat === 'due' || i.cat === 'check'));
+    const { rt, disc } = todoItems(r);
+    const vrsTxt = vrsHTML;
+    if (vrsTxt) h += '<h4>Bronchiolite (VRS)</h4>' + vrsTxt;
+    if (!rt.length && nRed && nRedCatchable === 0) h += '<h4>Rattrapage</h4><div class="pi">Les vaccins en rouge ne se rattrapent plus à cet âge.</div>';
+    if (tripPlan) h += tripHTML();
+    else if ($('s-travel').checked && $('t-country').value) h += '<h4>Voyage</h4><div class="pi">Destination non reconnue : choisissez un pays dans la liste.</div>';
+    const sitRest = sitItems.filter((i) => i.cat !== 'due' && !(i.cat === 'upcoming' && /dTcaP/.test(i.vaccine)));
+    if (sitRest.length) h += '<h4>Situations particulières</h4>' + sitRest.map((i) => pi(i.cat === 'ci' ? 'rt' : i.cat === 'upcoming' ? 'chk' : 'now', Object.assign({}, i, { title: i.title + (i.cat === 'upcoming' && i.when ? ' — ' + E.fmt(i.when) : '') }))).join('');
+    if (disc.length) h += '<h4>À discuter</h4>' + disc.map((i) => pi('chk', i)).join('');
+    let dtpTxt = r.out.dtp;
+    const dtpInBox = carriedVacc.has('dTcaP') || rt.some((i) => /dTcaP|DTCaP/.test(i.vaccine)) || (curNowKeys.some((k) => /^dtp/.test(k) && ds(k) !== 'y'));
+    if (dtpTxt && dtpInBox && /maintenant/i.test(dtpTxt) && !/cocooning/.test(dtpTxt)) { const m = /(Ensuite|puis)([^.]*)\./i.exec(dtpTxt); dtpTxt = m ? 'Après ce rappel : ' + m[2].trim().replace(/^à /, 'prochain à ') + '.' : ''; }
+    if (Y >= 6 && dtpTxt) h += '<h4>Tétanos</h4><div class="pi now">' + esc(dtpTxt) + (state.dtpDate ? '' : '<div class="d">Estimé d\'après la frise. Saisissez la date exacte du dernier rappel en haut de page si elle est connue.</div>') + '</div>';
+    if (false) h += '<div class="vhint">' + nUnchecked + ' vaccin' + (nUnchecked > 1 ? 's' : '') + ' des âges passés non renseigné' + (nUnchecked > 1 ? 's' : '') + ' (gris). Touchez une fois pour « fait », deux fois pour « non fait ».</div>';
+
+    return h + '</div>';
+  }
+
+  // ---------------- Rendu ----------------
+  let nRedCatchable = 0, carriedVacc = new Set(), absorbed = new Set(), nowVacc = new Set();
+  let pastKeys = [], lastText = '', lastAgeKey = '', sitItems = [];
+  function ageText(A, days) {
+    if (A < 1) return Math.max(0, Math.floor(days / 7)) + ' semaines';
+    if (A < 24) return A + ' mois';
+    const y = Math.floor(A / 12), m = A % 12;
+    return y + ' ans' + (m && y < 18 ? ' et ' + m + ' mois' : '');
+  }
+  function render(ageChanged, focusKey) {
+    const birth = parseD($('dob').value);
+    const ref = parseD($('ref').value) || TODAY;
+    if (!birth || birth > ref || ref.getFullYear() - birth.getFullYear() > 110) {
+      $('who').innerHTML = 'Aucun patient<small>saisissez une date de naissance ou un âge</small>';
+      $('track').innerHTML = ''; lastText = ''; return;
+    }
+    const A = E.monthsBetween(birth, ref), Y = Math.floor(A / 12);
+    curA = A;
+    const days = Math.round((ref - birth) / 864e5);
+    const c = { bYear: birth.getFullYear(), A, Y };
+    const ageTxt = ageText(A, days);
+    GROUPS.forEach((g) => { const ph = phase(g, A, Y); g.d.forEach(([k]) => { keyPhase[k] = ph; }); });
+    openKeys.clear();
+    GROUPS.forEach((g) => { if (phase(g, A, Y) === 'past') g.d.forEach((row) => { if (row[4] && A / 12 < row[4]) openKeys.add(row[0]); }); });
+    keyPhase.grippe = keyPhase.covid = 'now';
+
+    curBirth = birth; curRef = ref;
+    $('dtpbox').classList.toggle('off', Y < 18 && !state.dtpDate);
+    const dd = parseD(state.dtpDate);
+    $('dtpdate').classList.toggle('bad', !!dd && (dd < birth || dd > ref));
+        const vis = { preg: Y >= 11 && Y < 55, project: Y >= 11 && Y < 55, comorb: A >= 6, respcard: Y >= 60, obese: Y >= 2, immuno: true, ehpad: Y >= 60, cocoon: Y >= 11, entourage: Y >= 2, tb: Y < 15, novzv: Y >= 12 && Y < 50, travel: true };
+    const sit = {};
+    document.querySelectorAll('#sits [data-show]').forEach((l) => { const k = l.dataset.show; l.hidden = !vis[k]; sit[k] = vis[k] && $('s-' + k).checked; });
+    $('sa-box').hidden = !sit.preg;
+    $('tripbox').hidden = !sit.travel;
+    tripPlan = null;
+    if (sit.travel && $('t-country').value) {
+      tripPlan = window.Travel.plan({ country: $('t-country').value, dur: state.tdur, rough: $('t-rough').checked, depart: parseD($('t-depart').value) }, { A, Y, preg: sit.preg, immuno: sit.immuno });
+      tripDepart = parseD($('t-depart').value); tripRef = ref;
+    }
+    const nSitReal = Object.keys(vis).filter((k) => k !== 'travel' && sit[k]).length;
+    sit.sa = sit.preg ? $('s-sa').value : '';
+    const nSit = Object.keys(vis).filter((k) => sit[k]).length;
+    $('sit-cnt').textContent = nSit ? nSit + ' cochée' + (nSit > 1 ? 's' : '') : '';
+    lastSit = sit; updMore();
+    const atcd = buildAtcd(birth, A, Y);
+    dtpEst = atcd.dtp && atcd.dtp.est ? atcd.dtp.est : null;
+    const sitE = Object.assign({}, sit); delete sitE.travel;
+    const r = E.evaluate({ birth, today: ref, sit: sitE, atcd });
+    const r0 = nSitReal ? E.evaluate({ birth, today: ref, sit: {}, atcd }) : r;
+    const base = new Set(r0.items.map((i) => i.cat + '|' + i.title));
+    sitItems = nSitReal ? r.items.filter((i) => !base.has(i.cat + '|' + i.title) && ['due', 'ci', 'catchup', 'upcoming'].includes(i.cat) && !(i.vaccine === 'Grippe' || i.vaccine === 'Covid-19')) : [];
+    const seasonRows = r.rows.filter((x) => x.id === 'grippe' || x.id === 'covid');
+    const mo = ref.getMonth();
+
+
+    pastKeys = [];
+    let nUnchecked = 0;
+    const nowGroup = GROUPS.find((g) => phase(g, A, Y) === 'now' && g.d.length);
+    // fenêtres encore ouvertes des rendez-vous passés : à proposer si pas encore fait
+    const carry = [];
+    GROUPS.forEach((g) => { if (phase(g, A, Y) === 'past') g.d.forEach((row) => { const till = row[4]; if (till && A / 12 < till && !/^vrs(nn|mat)$/.test(row[0]) && ds(row[0]) !== 'y' && !carry.some((x) => x[0] === row[0])) carry.push(row); }); });
+    carriedVacc = new Set(carry.map(([k]) => (/^hpv/.test(k) ? 'HPV' : k === 'acwyado' ? 'Méningocoques ACWY' : k === 'menbado' ? 'Méningocoque B' : k === 'pcvad' ? 'Pneumocoque' : /^zona/.test(k) ? 'Zona' : k === 'vrs' ? 'VRS' : k === 'dtp11' ? 'dTcaP' : k === 'ror1' ? 'ROR' : k === 'vzv' ? 'Varicelle' : k)));
+    const zoneNow = A < 24 ? 0 : Y < 18 ? 1 : 2;
+    let nRed = 0; nRedCatchable = 0;
+    const TXT = { u: 'à faire', y: 'fait', n: 'non fait', p: 'considéré comme fait' };
+    const isOb = (ob) => ob === 'h' || ((ob === 1 || ob === 'acwy') && birth >= new Date(2018, 0, 1)) || (ob === 2 && birth >= new Date(2023, 0, 1));
+    // Dose du jour d'un vaccin dont une dose passée est « non faite » : la case devient le rattrapage
+    rxInfo = {};
+    absorbed = new Set(); nowVacc = new Set(); vrsRow = null; vrsHTML = vrsPlan();
+    curNowKeys = nowGroup ? nowGroup.d.map(([k]) => k) : [];
+    const FAM = { vzv: 'Varicelle', hexa: 'DTCaP-Hib-HépB', pcv: 'Pneumocoque', menb: 'Méningocoque B', acwy: 'Méningocoques ACWY', rota: 'Rotavirus', ror: 'ROR' };
+    const absorbRow = (row) => {
+      if (/^dtp/.test(row[0])) {
+        const it = r.items.find((i) => /^(dTcaP|DTCaP)/.test(i.vaccine) && i.cat === 'due' && !/^Rappel dTcaP des \d+ ans/.test(i.title) && !/\(si pas/.test(i.title) && !absorbed.has(i));
+        nowVacc.add('dTcaP'); nowVacc.add('DTCaP'); nowVacc.add('DTCaP / dTcaP');
+        const redD = Object.keys(keyPhase).some((k) => /^(hexa|dtp)/.test(k) && keyPhase[k] === 'past' && ds(k) === 'n');
+        if (!it || !(redD || state.dtpDate)) return row;
+        absorbed.add(it);
+        const t = fixTitle(it.title).replace(/^Rattrapage [^:]*: /, '');
+        return [row[0], row[1] + ' : rattrapage', row[2], it.products || row[3], row[4], t.charAt(0).toUpperCase() + t.slice(1), it.detail || ''];
+      }
+      const fam = row[0].replace(/\d+$/, '');
+      if (!FAM[fam]) return row;
+      nowVacc.add(FAM[fam]);
+      const red = Object.keys(keyPhase).some((k) => k !== row[0] && k.replace(/\d+$/, '') === fam && keyPhase[k] === 'past' && ds(k) === 'n');
+      if (!red) return row;
+      const it = r.items.find((i) => i.vaccine === FAM[fam] && (i.cat === 'due' || i.cat === 'ci') && !absorbed.has(i));
+      if (!it) return row;
+      absorbed.add(it);
+      const base = row[1].replace(/ \((rappel)\)$/, '').replace(/ (1re|2e) dose$/, '');
+      const t = fixTitle(it.title).replace(/^Rattrapage [^:]*: /, '');
+      return [row[0], base + (it.cat === 'ci' ? ' : contre-indiqué' : ' : rattrapage'), row[2], it.products || row[3], row[4], t.charAt(0).toUpperCase() + t.slice(1), it.detail || ''];
+    };
+    const obTitle = (ob) => (ob === 'acwy' && birth < new Date(2023, 0, 1) ? 'Obligatoire : méningocoque C pour les enfants nés de 2018 à 2022' : 'Vaccination obligatoire : voir la note en bas de page');
+    const vacHTML = (k, label, ph, ob, prod, sch, det) => {
+      if (/^hexa/.test(k) && c.bYear < 2008) { label = 'Primovaccination DT-Polio' + (k === 'hexa2' ? ' (rappel)' : ''); prod = 'Diphtérie, tétanos, polio (± coqueluche, Hib)'; }
+      const s0 = ds(k);
+      const s = s0 === 'y' && !state.st[k] && presumed(k) ? 'p' : s0;
+      if (ph !== 'fut' && s0 === 'n') { nRed++; if (catchable(k, c)) nRedCatchable++; }
+      if (ph === 'past') pastKeys.push(k);
+      const obl = isOb(ob) ? '<span class="ast" title="' + obTitle(ob) + '">*</span>' : '';
+      const missTxt = s0 === 'n' ? (catchable(k, c) ? 'non fait : rattrapage' : 'non fait : plus de rattrapage à cet âge') : '';
+      if (!PAT && ph === 'now' && s0 !== 'y' && !/contre-indiqué/.test(label)) {
+        rxInfo[k] = { label, prod, sch };
+        const on = !!state.rx[k];
+        return '<div class="rxrow">' + vacBtn(k, label, ph, ob, prod, sch, det, s, s0, obl, missTxt) + '<button type="button" class="rx' + (on ? ' on' : '') + '" data-rx="' + k + '" aria-pressed="' + on + '" title="Ajouter à l\'ordonnance">' + (on ? '✓ Ordo' : '📝 Ordo') + '</button></div>';
+      }
+      return vacBtn(k, label, ph, ob, prod, sch, det, s, s0, obl, missTxt);
+    };
+    const vacBtn = (k, label, ph, ob, prod, sch, det, s, s0, obl, missTxt) => {
+      return '<button type="button" class="vac tri s-' + s + '" data-k="' + k + '"' + (ph === 'fut' ? ' disabled' : '') + ' aria-label="' + esc(label) + ' : ' + TXT[s] + '"><i class="box3" aria-hidden="true"></i><span>' + obl + esc(label) + (prod ? '<small class="spe">' + esc(prod) + '</small>' : '') + (sch && ph !== 'past' && s0 !== 'y' ? '<small class="sch">' + esc(sch) + '</small>' : '') + (det && s0 !== 'y' ? '<small class="det">' + esc(det) + '</small>' : '') + (missTxt ? '<em>' + missTxt + '</em>' : '') + '</span></button>';
+    };
+    // flèches de part et d'autre de l'âge du jour : rendez-vous précédent / suivant de la frise
+    const AGES = GROUPS.map((g) => (g.m != null ? g.m : g.y * 12)).sort((a, b) => a - b);
+    const curM = A;
+    const prevA = [...AGES].reverse().find((m) => m < curM - 0.01), nextA = AGES.find((m) => m > curM + 0.01);
+    const lbl = (m) => (m < 24 ? m + ' mois' : Math.floor(m / 12) + ' ans');
+    const navAge = (inner) => '<div class="todnav">' + (prevA != null ? '<button type="button" class="an" data-a="' + prevA + '" aria-label="Rendez-vous précédent : ' + lbl(prevA) + '" title="' + lbl(prevA) + '">‹</button>' : '<span class="an off"></span>') + inner +
+      (nextA != null ? '<button type="button" class="an" data-a="' + nextA + '" aria-label="Rendez-vous suivant : ' + lbl(nextA) + '" title="' + lbl(nextA) + '">›</button>' : '<span class="an off"></span>') + '</div>';
+    const colHTML = (g, ph, withPlan) => {
+      let items = g.d.filter(([k]) => visible(k, c));
+      if (ph === 'now') items = items.map((row) => absorbRow(row));
+      const extra = ph === 'now' ? seasonRows.map((x) => [x.id, x.id === 'grippe' ? (x.prop ? 'Grippe (proposable cette saison)' : 'Grippe (cette saison)') : 'Covid-19 (cette saison)', 0, x.id === 'grippe' ? (Y >= 65 ? 'Efluelda, Fluad (de préférence)' : 'Influvac, Vaxigrip, Flucelvax') : 'Comirnaty, Nuvaxovid']) : [];
+      const all = items.concat(extra);
+      let st = '';
+      if (ph !== 'fut' && items.length) { const v = items.map(([k]) => ds(k)); st = v.includes('n') ? ' no' : (ph === 'past' && v.every((x) => x === 'y')) ? ' ok' : ''; }
+      const when = g.m != null ? E.addMonths(birth, g.m) : E.atAge(birth, g.y);
+      const sub = ph === 'now' ? 'aujourd\'hui' : E.fmtMY(when);
+      const ageM = g.m != null ? g.m : g.y * 12;
+      return '<div class="col ' + ph + st + '" id="c-' + g.id + '">' +
+        (ph === 'now' ? navAge('<div class="age"><b>' + esc(g.l) + '</b><small>' + esc(sub) + '</small></div>') : '<button type="button" class="age" data-a="' + ageM + '" title="Aller à ' + esc(g.l) + '"><b>' + esc(g.l) + '</b><small>' + esc(sub) + '</small></button>') +
+        '<div class="dot go" data-a="' + ageM + '" title="Aller à ' + esc(g.l) + '"></div>' + (ph === 'now' ? '<div class="colhead-now">' + NOWLBL() + '</div>' : '') +
+        '<div class="box">' + (all.length ? all.map(([k, l, ob, pr, , sch, det]) => vacHTML(k, l, ph, ob, pr, sch, det)).join('') : '') + (g.note ? '<div class="note">' + esc(g.note) + '</div>' : '') +
+        (ph === 'now' ? todoRowsHTML() : '') + (ph === 'now' && carry.length ? carryHTML() : '') + '</div>' + (ph === 'now' ? '<div class="rxbar"></div>' : '') +
+        '' + '</div>';
+    };
+    // Tout ce qui est à faire aujourd'hui (rattrapages, situations, VRS) dans la même case
+    const todoRowsHTML = () => {
+      const { rt } = todoItems(r);
+      const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+      const rows = rt.map((i) => {
+        const t = fixTitle(i.title).replace(/^Rattrapage [^:]*: /, '');
+        const ci = i.cat === 'ci';
+        const lab = i.vaccine + (ci ? ' : contre-indiqué' : isCatch(i) || /^Rattrapage/.test(i.title) ? ' : rattrapage' : '');
+        return vacHTML('td_' + slug(i.vaccine + (ci ? 'ci' : '')), lab, 'now', i.oblig ? 'h' : 0, i.products || '', t.charAt(0).toUpperCase() + t.slice(1), i.detail || '');
+      });
+      if (vrsRow) rows.unshift(vacHTML(vrsRow[0], vrsRow[1], 'now', 0, vrsRow[3], vrsRow[5], vrsRow[6]));
+      return rows.join('');
+    };
+    const carryHTML = () => '<div class="carryh">Encore possible, si pas encore fait</div>' + carry.map(([k, l, ob, pr, , sch]) => vacHTML(k, l, 'now', ob, pr, k === 'acwyado' && Y >= 15 ? 'Rattrapage jusqu\'à 24 ans révolus · 1 dose' : k === 'dtp11' ? 'Rappel de 11-13 ans pas encore fait' : sch)).join('');
+    // première passe pour compter les cases passées non cochées
+    let html = '';
+    ZONES.forEach((z, zi) => {
+      let cols = '';
+      const gs = GROUPS.filter((g) => g.z === zi && (g.d.some(([k]) => visible(k, c)) || g.note && !g.d.length));
+      let todayPlaced = false;
+      gs.forEach((g) => {
+        const ph = phase(g, A, Y);
+        if (!nowGroup && !todayPlaced && zi === zoneNow && ph === 'fut') { cols += '@@TODAY@@'; todayPlaced = true; }
+        cols += (g === nowGroup ? '@@NOW:' + g.id + '@@' : colHTML(g, ph, false));
+      });
+      if (!nowGroup && !todayPlaced && zi === zoneNow) cols += '@@TODAY@@';
+      const oblig = '';
+      html += '<section class="zone z' + zi + '"><div class="zt">' + z.l + (z.s ? '<small>' + z.s + '</small>' : '') + '</div>' + oblig + '<div class="cols">' + cols + '</div></section>';
+    });
+    // colonne d'aujourd'hui (après le comptage)
+    const nowHTML = nowGroup ? colHTML(nowGroup, 'now', false) : '';
+    const plan = planHTML(r, Y, nUnchecked, nRed);
+    if (nowGroup) html = html.replace('@@NOW:' + nowGroup.id + '@@', nowHTML.replace(/<\/div>$/, plan + '</div>'));
+    else {
+      const todoT = todoRowsHTML();
+      const extra = seasonRows.map((x) => vacHTML(x.id, x.id === 'grippe' ? (x.prop ? 'Grippe (proposable cette saison)' : 'Grippe (cette saison)') : 'Covid-19 (cette saison)', 'now', 0, x.id === 'grippe' ? (Y >= 65 ? 'Efluelda, Fluad (de préférence)' : 'Influvac, Vaxigrip, Flucelvax') : 'Comirnaty, Nuvaxovid')).join('');
+      html = html.replace('@@TODAY@@', '<div class="col now today" id="c-today">' + navAge('<div class="age"><b>' + esc(ageTxt) + '</b><small>aujourd\'hui</small></div>') + '<div class="dot"></div>' +
+        '<div class="colhead-now">' + NOWLBL() + '</div><div class="box">' + extra + todoT + (carry.length ? carryHTML() : '') + (!extra && !carry.length && !todoT ? '<div class="note">Rien à faire aujourd\'hui.</div>' : '') + '</div><div class="rxbar"></div>' + plan + '</div>');
+    }
+    $('track').innerHTML = html;
+    rxBar(); syncTop();
+    const by = birth.getFullYear();
+    const pat = birth >= new Date(2023, 0, 1) ? 'DTP, coqueluche, Hib, hépatite B, pneumocoque, ROR, méningocoques ACWY et B'
+      : birth >= new Date(2018, 0, 1) ? 'les 11 vaccinations de 2018 ; l\'astérisque des lignes ACWY correspond au méningocoque C, obligatoire à l\'époque'
+      : 'diphtérie, tétanos et poliomyélite seulement';
+    $('foot-ob').innerHTML = '<b><span class="ast">*</span> Vaccinations obligatoires de l\'enfant, selon l\'année de naissance.</b> ' +
+      'Nés avant le 1er janvier 2018 : diphtérie, tétanos, poliomyélite. ' +
+      'Nés depuis le 1er janvier 2018 : 11 vaccinations (diphtérie, tétanos, poliomyélite, coqueluche, Haemophilus influenzae b, hépatite B, pneumocoque, rougeole, oreillons, rubéole, méningocoque C). ' +
+      'Depuis le 1er janvier 2025, le méningocoque C est remplacé par les méningocoques ACWY, et le méningocoque B devient obligatoire ; le calendrier 2026 l\'applique aux enfants nés depuis le 1er janvier 2023 (rattrapage obligatoire s\'ils n\'ont pas été vaccinés avant 2 ans). Rotavirus, BCG et Beyfortus : non obligatoires. ' +
+      '<span class="pat">Pour ce patient (né en ' + by + ') : ' + pat + '.</span>';
+
+    $('who').innerHTML = esc(ageTxt) + '<small>' + (state.estimated ? 'naissance estimée vers ' + esc(E.fmtMY(birth)) : 'né(e) le ' + esc(E.fmt(birth))) + (ref.getTime() !== TODAY.getTime() ? ' · au ' + esc(E.fmt(ref)) : '') + '</small>';
+    curIdx = monthsToIdx(A);
+    if (document.activeElement !== $('agev')) {
+      const um = A < 24; $('agev').value = um ? A : Y; state.ageUnit = um ? 'm' : 'y';
+      [...$('ageu').children].forEach((x) => x.setAttribute('aria-pressed', x.dataset.u === state.ageUnit));
+    }
+    // centrer la frise sur aujourd'hui quand l'âge change
+    const key = A + '|' + iso(ref);
+    if (ageChanged || key !== lastAgeKey) {
+      lastAgeKey = key;
+      const target = document.querySelector('.col.now');
+      if (target) { const sc = $('scroller'); const tr = target.getBoundingClientRect(), sr = sc.getBoundingClientRect(); const prev = sc.style.scrollBehavior; sc.style.scrollBehavior = 'auto'; sc.scrollLeft = Math.max(0, sc.scrollLeft + tr.left - sr.left - sc.clientWidth / 2 + tr.width / 2); sc.style.scrollBehavior = prev; }
+    }
+    if (focusKey) { const el = document.querySelector('[data-k="' + focusKey + '"]') || $(focusKey); if (el) el.focus({ preventScroll: true }); }
+
+    // synthèse
+    const L = [(PAT ? 'Mon calendrier vaccinal — à voir avec mon médecin, le ' : 'Recos vaccinales — synthèse du ') + E.fmt(ref) + ' — ' + (state.estimated ? 'âge ' + ageTxt : 'né(e) le ' + E.fmt(birth) + ' (' + ageTxt + ')')];
+    const done = Object.keys(state.st).filter((k) => state.st[k] === 'y');
+    const notDone = Object.keys(state.st).filter((k) => state.st[k] === 'n');
+    const lab = {}; GROUPS.forEach((g) => g.d.forEach(([k, l]) => { lab[k] = l + ' (' + g.l + ')'; })); lab.grippe = 'Grippe (saison)'; lab.covid = 'Covid-19 (saison)';
+    if (nowGroup) { const todo = nowGroup.d.filter(([k]) => visible(k, c) && ds(k) !== 'y').map(([, l]) => l); if (todo.length) L.push('', 'À faire à cet âge (' + nowGroup.l + ') : ' + todo.join(', ')); }
+    const rt = r.items.filter((i) => (i.cat === 'due' && isCatch(i)) || i.cat === 'ci');
+    if (rt.length) { L.push('', 'Rattrapage :'); rt.forEach((i) => L.push('- ' + i.vaccine + ' : ' + i.title + (i.products ? ' [' + i.products + ']' : ''))); }
+    const seas = r.items.filter((i) => (i.vaccine === 'Grippe' || i.vaccine === 'Covid-19') && (i.cat === 'due' || i.cat === 'check'));
+    if (seas.length) { L.push('', 'Cette saison :'); seas.forEach((i) => L.push('- ' + i.title)); }
+    if (done.length) L.push('', 'Fait : ' + done.map((k) => lab[k] || k).join(', '));
+    if (notDone.length) L.push('', 'Non fait : ' + notDone.map((k) => lab[k] || k).join(', '));
+    if (r.out.dtp) L.push('', 'Tétanos : ' + r.out.dtp);
+    if (tripPlan) { L.push('', 'Voyage : ' + tripPlan.country.n + ' (' + ({ court: '< 1 mois', long: '1 à 3 mois', expat: '> 3 mois' }[state.tdur]) + ')'); tripPlan.items.filter((i) => i.lvl !== 'maj').forEach((i) => L.push('- ' + ({ obl: 'Obligatoire', rec: 'Recommandé', cond: 'Selon le séjour', ci: 'À éviter' }[i.lvl]) + ' : ' + i.v + ' — ' + i.t)); }
+    if (sitItems.length) { L.push('', 'Situations particulières :'); sitItems.forEach((i) => L.push('- ' + i.vaccine + ' : ' + i.title + (i.when && i.cat === 'upcoming' ? ' (' + E.fmt(i.when) + ')' : ''))); }
+    const nextG = GROUPS.find((g) => phase(g, A, Y) === 'fut' && g.d.some(([k]) => visible(k, c)));
+    if (nextG) L.push('', 'Prochain rendez-vous : ' + nextG.l + ' (' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)) + ') : ' + nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l).join(', '));
+    L.push('', 'Réf. : calendrier des vaccinations 2026 (ministère de la santé, juillet 2026).');
+    lastText = L.join('\n');
+    // version mise en page
+    const S = [];
+    // exactement ce qu'affiche la case du jour (pas de doublon avec les rattrapages)
+    const nowList = [], simple = false;
+    document.querySelectorAll('.col.now .box .vac:not(.s-y)').forEach((el) => {
+      const sp = el.querySelector('span'); if (!sp) return;
+      const v = [...sp.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+      const sch = el.querySelector('.sch'), spe = el.querySelector('.spe');
+      if (v && !/contre-indiqué/.test(v)) nowList.push({ v, t: sch ? sch.textContent : '', p: simple || !spe ? '' : spe.textContent });
+    });
+    if (nowList.length) S.push({ c: 'now', h: PAT ? 'À voir avec votre médecin' : 'À faire maintenant', items: nowList });
+    const ci = rt.filter((i) => i.cat === 'ci');
+    if (ci.length) S.push({ c: 'no', h: 'À éviter', items: ci.map((i) => ({ v: i.vaccine, t: i.title })) });
+    if (sitItems.length) S.push({ c: 'sit', h: 'Situations particulières', items: sitItems.map((i) => ({ v: i.vaccine, t: i.title + (i.when && i.cat === 'upcoming' ? ' (' + E.fmt(i.when) + ')' : '') })) });
+    if (tripPlan) S.push({ c: 'trip', h: 'Voyage : ' + tripPlan.country.n, items: tripPlan.items.filter((i) => i.lvl !== 'maj').map((i) => ({ v: i.v, t: ({ obl: 'Obligatoire', rec: 'Recommandé', cond: 'Selon le séjour', ci: 'À éviter' }[i.lvl] || '') + (i.t ? ' · ' + i.t : '') })) });
+    if (r.out.dtp && Y >= 6) S.push({ c: 'info', h: 'Tétanos', items: [{ t: r.out.dtp }] });
+    if (nextG) S.push({ c: 'fut', h: 'Prochain rendez-vous', items: [{ v: nextG.l + ' · ' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)), t: nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l).join(', ') }] });
+    lastSyn = { who: state.estimated ? ageTxt : 'Né(e) le ' + E.fmt(birth) + ' · ' + ageTxt, date: E.fmt(ref), S, done: done.map((k) => lab[k] || k), notDone: notDone.map((k) => lab[k] || k) };
+  }
+  let lastSyn = null;
+  function openSyn() {
+    if (!lastSyn) return;
+    const x = lastSyn;
+    const sec = x.S.map((s) => '<section class="sy-s sy-' + s.c + '"><h3>' + esc(s.h) + '</h3><ul>' + s.items.map((i) => '<li>' + (i.v ? '<b>' + esc(i.v) + '</b>' : '') + (i.t ? '<span>' + esc(i.t) + '</span>' : '') + (i.p ? '<small>' + esc(i.p) + '</small>' : '') + '</li>').join('') + '</ul></section>').join('');
+    const chips = (arr, cls) => arr.map((t) => '<span class="sy-chip ' + cls + '">' + esc(t) + '</span>').join('');
+    $('syn-body').innerHTML = '<div class="sy-head"><div class="sy-t">' + (PAT ? 'Mon calendrier vaccinal' : 'Recos vaccinales') + '</div><div class="sy-who">' + esc(x.who) + '</div><div class="sy-d">Résumé du ' + esc(x.date) + '</div></div>' +
+      (sec || '<section class="sy-s sy-ok"><h3>À jour</h3><ul><li><span>Rien à faire aujourd\'hui d\'après le calendrier.</span></li></ul></section>') +
+      (x.notDone.length ? '<section class="sy-s sy-no"><h3>Non faits (déclarés)</h3><div class="sy-chips">' + chips(x.notDone, 'no') + '</div></section>' : '') +
+      (x.done.length ? '<section class="sy-s sy-ok"><h3>Faits (déclarés)</h3><div class="sy-chips">' + chips(x.done, 'ok') + '</div></section>' : '') +
+      '<p class="sy-ref">D\'après le calendrier des vaccinations 2026 (ministère chargé de la santé, juillet 2026). ' + (PAT ? 'Document d\'information, à valider avec un professionnel de santé.' : 'Aide à la décision.') + '</p>';
+    $('syn-share').hidden = !navigator.share;
+    $('synmodal').hidden = false;
+  }
+  $('synmodal').addEventListener('click', async (e) => {
+    if (e.target === $('synmodal') || e.target.closest('[data-synclose]')) { $('synmodal').hidden = true; return; }
+    if (e.target.closest('#syn-print')) window.print();
+    if (e.target.closest('#syn-share')) { try { await navigator.share({ title: PAT ? 'Mon calendrier vaccinal' : 'Recos vaccinales', text: lastText }); } catch (_) {} }
+    if (e.target.closest('#syn-copy')) {
+      try { await navigator.clipboard.writeText(lastText); toast('Résumé copié'); } catch (_) { const b = $('copytxt'); b.value = lastText; b.hidden = false; b.select(); }
+    }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('synmodal').hidden = true; });
+
+  $('copy').addEventListener('click', openSyn);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('copytxt').hidden = true; });
+  let tt;
+  function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
+
+  render(true);
+})();
+
+</script>
+</body>
+</html>
