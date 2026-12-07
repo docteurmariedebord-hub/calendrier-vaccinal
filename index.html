@@ -350,6 +350,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
         <label data-show="respcard"><input type="checkbox" id="s-respcard"><span>BPCO ou insuffisance cardiaque</span></label>
         <label data-show="obese"><input type="checkbox" id="s-obese"><span>IMC ≥ 40</span></label>
         <label data-show="immuno"><input type="checkbox" id="s-immuno"><span>Immunodépression</span></label>
+        <label data-show="pro"><input type="checkbox" id="s-pro"><span>Professionnel de santé ou soignant exposé</span></label>
         <label data-show="ehpad"><input type="checkbox" id="s-ehpad"><span>EHPAD / USLD</span></label>
         <label data-show="cocoon"><input type="checkbox" id="s-cocoon"><span>Entourage d'un futur nourrisson</span></label>
         <label data-show="entourage"><input type="checkbox" id="s-entourage"><span>Entourage d'un immunodéprimé ou nourrisson à risque</span></label>
@@ -989,7 +990,11 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
         else { const d = earliest(s, n === 0 ? 0 : n === 1 ? 2 : 6); push(item('due', 'Hépatite B', 'Rattrapage hépatite B : ' + (n === 0 ? '' : 'compléter, ') + 'prochaine dose ' + whenTxt(d), { products: p, detail: det, when: d })); }
       }
     } else if (Y >= 16) {
-      push(item('info', 'Hépatite B', 'Adulte : vaccination ciblée sur les personnes à risque', { detail: 'Exemples : voyageurs en zone d\'endémie, partenaires multiples, usagers de drogues, dialyse, personnes détenues, professionnels exposés au sang.' }));
+      if (S.pro) {
+        push(item('due', 'Hépatite B', 'Hépatite B : vérifier/compléter le schéma (vaccination obligatoire, professionnel de santé ou assimilé exposé)', { products: 'Engerix B20 (vaccin adulte) ou équivalent', detail: 'Obligation vaccinale des professionnels de santé et assimilés exposés au risque de contamination (article L.3111-4 du code de la santé publique). Attention : les antécédents saisis plus haut (vaccin hexavalent) ne distinguent pas toujours l\'hépatite B des autres valences ; vérifier le carnet de vaccination. Si non vacciné ou schéma incomplet : 3 doses (M0, M1, M6). Un contrôle du taux d\'anticorps anti-HBs (sérologie post-vaccinale, au moins 1 mois après la dernière dose) est nécessaire pour attester l\'immunité ; en l\'absence de réponse, des doses supplémentaires puis un avis spécialisé peuvent être requis.', when: today }));
+      } else {
+        push(item('info', 'Hépatite B', 'Adulte : vaccination ciblée sur les personnes à risque', { detail: 'Exemples : voyageurs en zone d\'endémie, partenaires multiples, usagers de drogues, dialyse, personnes détenues, professionnels exposés au sang.' }));
+      }
     }
 
     // ===================================================================
@@ -1723,7 +1728,7 @@ const $ = (id) => document.getElementById(id);
     $('dtpbox').classList.toggle('off', Y < 18 && !state.dtpDate);
     const dd = parseD(state.dtpDate);
     $('dtpdate').classList.toggle('bad', !!dd && (dd < birth || dd > ref));
-        const vis = { preg: Y >= 11 && Y < 55, project: Y >= 11 && Y < 55, comorb: A >= 6, respcard: Y >= 60, obese: Y >= 2, immuno: true, ehpad: Y >= 60, cocoon: Y >= 11, entourage: Y >= 2, tb: Y < 15, novzv: Y >= 12 && Y < 50, travel: true };
+        const vis = { preg: Y >= 11 && Y < 55, project: Y >= 11 && Y < 55, comorb: A >= 6, respcard: Y >= 60, obese: Y >= 2, immuno: true, ehpad: Y >= 60, cocoon: Y >= 11, entourage: Y >= 2, tb: Y < 15, novzv: Y >= 12 && Y < 50, travel: true, pro: Y >= 16 };
     const sit = {};
     document.querySelectorAll('#sits [data-show]').forEach((l) => { const k = l.dataset.show; l.hidden = !vis[k]; sit[k] = vis[k] && $('s-' + k).checked; });
     $('sa-box').hidden = !sit.preg;
