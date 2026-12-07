@@ -397,7 +397,11 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
 <li>Agence européenne du médicament. RCP de <a href="https://ec.europa.eu/health/documents/community-register/2019/20191119146579/anx_146579_fr.pdf" target="_blank" rel="noopener">Prevenar 13</a> et de <a href="https://www.ema.europa.eu/fr/documents/product-information/vaxneuvance-epar-product-information_fr.pdf" target="_blank" rel="noopener">Vaxneuvance</a> (intervalles des doses et du rappel chez le nourrisson).</li>
 <li>ANSM. <a href="https://base-donnees-publique.medicaments.gouv.fr/" target="_blank" rel="noopener">Base de données publique des médicaments</a> : RCP des vaccins (Bexsero, Engerix B10/B20, Shingrix…).</li>
 </ol></div>
-<footer>Touchez un vaccin d'un âge passé pour le marquer non fait ; touchez un vaccin d'aujourd'hui une fois fait. Outil d'information selon le calendrier officiel : il ne remplace ni votre carnet de santé ni l'avis de votre médecin, pharmacien, infirmier ou sage-femme. Aucune donnée n'est enregistrée ni transmise.</footer>
+<div class="footob fsrc" id="mentions-legales"><b>Mentions légales</b>
+Éditeur : Dre Marie Debord, médecin généraliste, 25 rue du champ de foire, 87130 La Croisille-sur-Briance. Contact : <a href="https://www.medecinslacroisille.com/" target="_blank" rel="noopener">medecinslacroisille.com</a>. Directrice de la publication : Dre Marie Debord.
+<span class="ml">Hébergement : Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</span>
+<span class="ml">Aucune donnée n'est collectée, transmise ou stockée par l'éditeur ou l'hébergeur : tout reste exclusivement dans le navigateur de l'utilisateur. Cet outil est une aide d'information selon le calendrier vaccinal officiel ; il ne remplace pas l'avis d'un professionnel de santé.</span></div>
+<footer>Touchez un vaccin d'un âge passé pour le marquer non fait ; touchez un vaccin d'aujourd'hui une fois fait. Outil d'information selon le calendrier officiel : il ne remplace ni votre carnet de santé ni l'avis de votre médecin, pharmacien, infirmier ou sage-femme. Aucune donnée n'est enregistrée ni transmise. <a href="#mentions-legales">Mentions légales</a>.</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <textarea class="copybox" id="copytxt" readonly hidden></textarea>
 
@@ -1348,6 +1352,8 @@ const $ = (id) => document.getElementById(id);
   const primoBroken = () => PRIMO.some((k) => state.st[k] === 'n');
   function ds(k) {
     if (state.st[k]) return state.st[k];
+    // schéma HPV à 2 doses déjà complet avant 15 ans : le rattrapage à 15 ans ne s'applique pas
+    if (k === 'hpvrt' && ds('hpv0') === 'y' && ds('hpv1') === 'y') return 'y';
     // sans primovaccination complète, un rappel DTP non coché explicitement n'est pas compté
     if (/^dtp/.test(k) && primoBroken() && keyPhase[k] === 'past') return 'n';
     return presumed(k) ? 'y' : 'u';
