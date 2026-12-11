@@ -2,9 +2,10 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#1e5a72">
+<meta name="theme-color" content="#8f17e8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon calendrier vaccinal</title>
+<meta name="claude:search" content="Outil d'information sur les vaccins selon le calendrier vaccinal français 2026. On saisit une date de naissance ou un âge : une frise par rendez-vous (accordéon sur smartphone) montre ce qui est fait, à faire aujourd'hui et à venir, avec les rattrapages, les situations particulières et le voyage. Carnet de vaccination interactif, résumé à montrer à son médecin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -13,20 +14,20 @@
    Une colonne par rendez-vous vaccinal, cases à cocher par vaccin, colonne « Aujourd'hui » surlignée. */
 :root{
   --bg:#fbfbf8; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#e8eaf3; --field:#f8f9fd;
-  --accent:#1e5a72; --accent2:#1b8f95; --accent3:#813563; --accent-soft:#e3f7f3; --prune:#813563; --prune-soft:#f8eef3; --tq:#22b3a0;
-  --ok:#1b8f95; --todo:#EE9A2E; --todo-ink:#9a4a0e; --todo-soft:#fff6ea; --no:#A3325C; --warn:#f97316;
-  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -12px rgba(30,90,114,.16);
+  --accent:#8f17e8; --accent2:#4a1ee6; --accent3:#cc2f8e; --accent-soft:#f2effe; --prune:#cc2f8e; --prune-soft:#f8eef3; --tq:#4a1ee6;
+  --ok:#4a1ee6; --todo:#ec5a24; --todo-ink:#c8400f; --todo-soft:#fff1e8; --no:#e5322d; --warn:#ec5a24;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -12px rgba(143,23,232,.16);
   --f:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0}
-body{font-family:var(--f);background:var(--bg);background-image:radial-gradient(900px 380px at 20% -140px,#d9f4ef 0%,rgba(217,244,239,0) 70%),radial-gradient(700px 320px at 95% -80px,#f3e4ec 0%,rgba(243,228,236,0) 70%);background-repeat:no-repeat;color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100%}
+body{font-family:var(--f);background:var(--bg);background-image:radial-gradient(900px 380px at 20% -140px,#d9f4ef 0%,rgba(217,244,239,0) 70%),radial-gradient(700px 320px at 95% -80px,#fdeaea 0%,rgba(243,228,236,0) 70%);background-repeat:no-repeat;color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100%}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(34,179,160,.3);border-radius:8px}
+:focus-visible{outline:none;box-shadow:0 0 0 4px rgba(74,30,230,.3);border-radius:8px}
 
-header{background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(246,196,69,.28),rgba(246,196,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(129,53,99,.95),rgba(129,53,99,.5) 40%,rgba(129,53,99,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(129,53,99,.55),rgba(129,53,99,.28) 40%,rgba(129,53,99,.08) 70%,rgba(129,53,99,0) 95%),linear-gradient(120deg,#1e5a72 0%,#1b8f95 50%,#22b3a0 100%);color:#fff;padding:16px 20px 18px;border-radius:0 0 24px 24px;box-shadow:0 12px 30px -12px rgba(34,179,160,.5)}
+header{background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(242,191,69,.28),rgba(242,191,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(204,47,142,.95),rgba(204,47,142,.5) 40%,rgba(204,47,142,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(204,47,142,.55),rgba(204,47,142,.28) 40%,rgba(204,47,142,.08) 70%,rgba(204,47,142,0) 95%),linear-gradient(120deg,#8f17e8 0%,#4a1ee6 50%,#4a1ee6 100%);color:#fff;padding:16px 20px 18px;border-radius:0 0 24px 24px;box-shadow:0 12px 30px -12px rgba(74,30,230,.5)}
 .hin{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .ctrl label.off{visibility:hidden}
 @media (max-width:640px){.ctrl label.off{display:none}}
@@ -49,18 +50,18 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .lg{width:12px;height:12px;border-radius:50%;display:inline-block}
-.lg.now{background:linear-gradient(135deg,#F6BC59,#F37950)} .lg.ok{background:var(--ok)} .lg.no{background:var(--no)} .lg.unk{background:#cbd5e1} .lg.fut{background:#fff;border:2px solid var(--accent)}
+.lg.now{background:linear-gradient(135deg,#f2bf45,#ec5a24)} .lg.ok{background:var(--ok)} .lg.no{background:var(--no)} .lg.unk{background:#cbd5e1} .lg.fut{background:#fff;border:2px solid var(--accent)}
 
 .fnav{display:flex;flex-wrap:wrap;gap:6px}
-.fn{height:32px;min-width:32px;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);border-radius:999px;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
-.fn:hover{background:#f0faf8}
+.fn{height:32px;min-width:32px;border:1.5px solid #d9d0fc;background:#fff;color:var(--accent);border-radius:999px;padding:0 12px;font-weight:600;font-size:13px;cursor:pointer}
+.fn:hover{background:#f2effe}
 .fn.now{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .fn[data-go=prev],.fn[data-go=next]{padding:0;font-size:18px;line-height:1}
 .scroller.grab{cursor:grab}
 @media (max-width:640px){.fn[data-go^=z]{display:none}}.scroller.dragging{cursor:grabbing;user-select:none;scroll-behavior:auto}
 .rxrow{display:flex;align-items:flex-start;gap:4px}.rxrow .vac{flex:1;min-width:0}
-.rx{flex:none;height:28px;margin-top:4px;padding:0 8px;border-radius:999px;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer}
-.rx:hover{background:#f0faf8}
+.rx{flex:none;height:28px;margin-top:4px;padding:0 8px;border-radius:999px;border:1.5px solid #d9d0fc;background:#fff;color:var(--accent);font-weight:600;font-size:12px;white-space:nowrap;cursor:pointer}
+.rx:hover{background:#f2effe}
 .rx.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .rxbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 2px 0}
 .rxhint{font-size:12.5px;color:var(--muted)}
@@ -75,7 +76,7 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .rxname input,.rxname textarea,.rxr select{font:inherit;font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);border:1.5px solid #e2e8f0;border-radius:10px;padding:8px 10px;background:#fff}
 .rxname textarea{font-size:14px;line-height:1.5;resize:vertical}
 .rxrows{display:grid;gap:8px}
-.rxr{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:end;padding:8px 10px;border:1px solid #e3f7f3;border-radius:12px;background:#f0faf8}
+.rxr{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:end;padding:8px 10px;border:1px solid #f2effe;border-radius:12px;background:#f2effe}
 .rxr label{display:grid;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
 .rxl small{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:2px}
 .rxact{display:flex;gap:10px;align-items:center}
@@ -84,7 +85,7 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .col .todnav{display:flex;flex:none;align-items:flex-end;justify-content:center;gap:10px;height:52px}
 .todnav .age{height:auto!important}
 .todnav .age{cursor:default}
-.an{flex:none;width:34px;height:34px;margin-bottom:4px;border-radius:50%;border:1.5px solid #bfe3dc;background:#fff;color:var(--accent);font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 4px 10px -6px rgba(20,63,82,.5)}
+.an{flex:none;width:34px;height:34px;margin-bottom:4px;border-radius:50%;border:1.5px solid #d9d0fc;background:#fff;color:var(--accent);font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 4px 10px -6px rgba(20,63,82,.5)}
 .an:hover{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .an.off{visibility:hidden;border:0;box-shadow:none}
 /* ---------- La frise ---------- */
@@ -107,16 +108,16 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .col.past.ok .dot{background:var(--ok);border-color:var(--ok)}
 .col.past.no .dot{background:var(--no);border-color:var(--no)}
 .col.now{width:300px}
-.col.now .dot{width:26px;height:26px;margin:1px auto 8px;border:0;background:linear-gradient(135deg,#F6BC59,#F37950);box-shadow:0 0 0 7px rgba(243,121,80,.18)}
+.col.now .dot{width:26px;height:26px;margin:1px auto 8px;border:0;background:linear-gradient(135deg,#f2bf45,#ec5a24);box-shadow:0 0 0 7px rgba(236,90,36,.18)}
 .col.fut{opacity:.62}
 .box{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:8px 6px;display:grid;gap:2px;box-shadow:var(--shadow)}
-.col.now .box{border:2px solid var(--todo);background:#fff;box-shadow:0 14px 30px -14px rgba(238,154,46,.5)}
+.col.now .box{border:2px solid var(--todo);background:#fff;box-shadow:0 14px 30px -14px rgba(236,90,36,.5)}
 .col.fut .box{box-shadow:none;border-style:dashed}
 .vac{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;line-height:1.25}
 .vac:hover{background:#f6f9f9}
 .vac input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--ok);cursor:pointer}
 .vac.done{color:#0f5e54}
-.vac.miss{color:#7e2448;background:#fbeef3}
+.vac.miss{color:#a8201c;background:#fdeaea}
 .vac{flex-wrap:wrap}
 .vac.miss::after{content:"non fait : rattrapage";flex-basis:100%;margin-left:28px;margin-top:-4px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--no)}
 .vac span{flex:1;min-width:0;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
@@ -135,37 +136,37 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .plan h4{margin:6px 4px 0;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .pi{border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;background:#fff;border:1px solid var(--line)}
 .pi b{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
-.pi.rt{border-left:4px solid var(--no);background:#fbeef3}
+.pi.rt{border-left:4px solid var(--no);background:#fdeaea}
 .pi.now{border-left:4px solid var(--accent)}
-.pi.chk{border-left:4px solid #94a3b8}
+.pi.chk{border-left:4px solid #a598c4}
 .pi .p{color:var(--accent);font-size:12px;margin-top:2px}
 .pi .d{color:var(--muted);font-size:12px;margin-top:2px}
-.vbtn{width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 18px -8px rgba(30,90,114,.6)}
+.vbtn{width:100%;margin-top:8px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13.5px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 8px 18px -8px rgba(143,23,232,.6)}
 .vbtn.off{background:#eef0f7;color:var(--ink);box-shadow:none}
 .vhint{font-size:12px;color:var(--muted);padding:6px 4px 0}
 
 
 .vac.tri{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
 .box3{width:20px;height:20px;border-radius:6px;border:2px solid #b6bfd0;background:#fff;flex:none;display:grid;place-items:center;margin-top:1px;font-style:normal;font-weight:900;font-size:13px;color:#fff;line-height:1}
-.vac.s-y{color:#155f66;background:#ecf6f6}
+.vac.s-y{color:#3412b8;background:#f2effe}
 .vac.s-y .box3{background:var(--ok);border-color:var(--ok)} .vac.s-y .box3::before{content:"✓"}
-.vac.s-n{color:#7e2448;background:#fbeef3}
+.vac.s-n{color:#a8201c;background:#fdeaea}
 .vac.s-n .box3{background:var(--no);border-color:var(--no)} .vac.s-n .box3::before{content:"✕"}
 .vac em{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--no);margin-top:2px}
-.obl{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7c2d12;background:#ffedd5;border-radius:999px;padding:1px 6px;vertical-align:1px}
+.obl{display:inline-block;margin-left:6px;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#c8400f;background:#fff1e8;border-radius:999px;padding:1px 6px;vertical-align:1px}
 .col.now .vac.s-u{color:var(--todo-ink);font-weight:700}
 .col.now .vac.s-u .box3{border-color:var(--todo)}
 .col.fut .vac.tri .box3{display:none}
-.oblig{position:sticky;left:28px;width:max-content;max-width:min(calc(100% - 20px),calc(100vw - 96px),980px);margin:0 10px 10px;padding:9px 12px;border-radius:14px;background:#fff7ed;border:1.5px solid #fdba74;font-size:12.5px;color:#7c2d12;line-height:1.4}
+.oblig{position:sticky;left:28px;width:max-content;max-width:min(calc(100% - 20px),calc(100vw - 96px),980px);margin:0 10px 10px;padding:9px 12px;border-radius:14px;background:#fff1e8;border:1.5px solid #f2bf45;font-size:12.5px;color:#c8400f;line-height:1.4}
 .oblig b{font-weight:800;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
-.oblig .who-ob{display:inline-block;margin-left:8px;font-weight:700;background:#fff;border-radius:999px;padding:1px 8px;border:1px solid #fdba74}
+.oblig .who-ob{display:inline-block;margin-left:8px;font-weight:700;background:#fff;border-radius:999px;padding:1px 8px;border:1px solid #f2bf45}
 .zone.z0{max-width:max-content}
 
-.ast{color:#ea580c;font-weight:900;font-size:17px;margin-right:3px;line-height:1}
+.ast{color:#c8400f;font-weight:900;font-size:17px;margin-right:3px;line-height:1}
 .vac .spe{display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px;line-height:1.3}
-.vac.s-y .spe{color:#1b8f95} .vac.s-n .spe{color:#a3325c}
-.col.now .vac.s-u .spe{color:#8a6a50;font-weight:500}
-.footob{margin:4px 20px 0;padding:10px 14px;border-left:3px solid #fb923c;background:#fff;border-radius:0 12px 12px 0;font-size:12.5px;color:#475569;line-height:1.5;max-width:1100px}
+.vac.s-y .spe{color:#4a1ee6} .vac.s-n .spe{color:#e5322d}
+.col.now .vac.s-u .spe{color:#c8400f;font-weight:500}
+.footob{margin:4px 20px 0;padding:10px 14px;border-left:3px solid #ec5a24;background:#fff;border-radius:0 12px 12px 0;font-size:12.5px;color:#475569;line-height:1.5;max-width:1100px}
 .footob b{color:var(--ink)}
 .footob.fmc,.footob.fsrc{border-left-color:var(--accent2);margin-top:10px}
 .footob .ml{display:block;margin-top:6px}
@@ -175,7 +176,7 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 
 .footob .pat{display:block;margin-top:4px;color:#9a3412;font-weight:600}
 
-.sitp{margin:0 20px 8px;border:1.5px dashed #bfe3dc;border-radius:16px;background:#fff;padding:2px 14px}
+.sitp{margin:0 20px 8px;border:1.5px dashed #d9d0fc;border-radius:16px;background:#fff;padding:2px 14px}
 .sitp[open]{border-style:solid;box-shadow:var(--shadow)}
 .sitp summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:700;font-size:14.5px;color:var(--accent);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sitp summary::-webkit-details-marker{display:none}
@@ -210,7 +211,7 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
 .col .dot.go{cursor:pointer}
 .col .dot.go:hover{transform:scale(1.25)}
 .vac .sch{display:block;font-size:11.5px;font-weight:500;color:var(--accent);margin-top:3px;line-height:1.35;font-style:normal}
-.vac.s-n .sch{color:#a3325c}
+.vac.s-n .sch{color:#e5322d}
 
 @media (max-width:640px){
   header{padding:10px 14px 12px;border-radius:0 0 18px 18px}
@@ -226,10 +227,10 @@ header .sub{font-size:12.5px;opacity:.9;margin-top:2px}
   .who{font-size:21px}
 }
 /* points à venir en gris : le violet est réservé à « aujourd'hui » */
-.col.fut .dot{border-color:#94a3b8;background:#fff}
-.col.fut .vac::before{background:#94a3b8 !important}
-.lg.fut{border-color:#94a3b8 !important}
-.carryh{margin:8px 6px 2px;padding-top:8px;border-top:1px dashed #bfe3dc;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.col.fut .dot{border-color:#a598c4;background:#fff}
+.col.fut .vac::before{background:#a598c4 !important}
+.lg.fut{border-color:#a598c4 !important}
+.carryh{margin:8px 6px 2px;padding-top:8px;border-top:1px dashed #d9d0fc;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 
 .sitbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;min-height:44px;padding:8px 14px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.75);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .sitbtn:hover{background:rgba(255,255,255,.2)}
@@ -249,7 +250,7 @@ header.open .hpanel{display:block}
 .intro{margin:0 20px 10px;font-size:13px;color:var(--muted);line-height:1.45;max-width:900px}
 .intro b{color:var(--ink)}
 .vac.s-p{color:#334155}
-.vac.s-p .box3{border-color:#9fd9cf;background:#eef8f6;color:var(--ok)}
+.vac.s-p .box3{border-color:#9fd9cf;background:#f2effe;color:var(--ok)}
 .vac.s-p .box3::before{content:"✓"}
 .col.past .vac.s-p .spe{color:var(--muted)}
 
@@ -260,9 +261,9 @@ header.open .hpanel{display:block}
 .tripbox .chkline input{accent-color:var(--accent);width:17px;height:17px;margin-top:1px}
 .tripdur{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;font-weight:600;color:var(--muted)}
 .chips label.trv{border-color:var(--accent2)}
-.pi.obl{border-left:4px solid var(--no);background:#fbeef3}
+.pi.obl{border-left:4px solid var(--no);background:#fdeaea}
 .pi.trec{border-left:4px solid var(--accent)}
-.pi.tcond{border-left:4px solid #94a3b8}
+.pi.tcond{border-left:4px solid #a598c4}
 .pi .warn{color:#b45309;font-weight:700;font-size:12px;margin-top:3px}
 .pi .lvl{float:right;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .vac small.det{display:block;font-size:11.5px;line-height:1.35;color:var(--muted);font-weight:400;margin-top:4px}
@@ -275,13 +276,16 @@ footer a{color:var(--accent);font-weight:600;text-decoration:none}
 textarea.copybox{position:fixed;left:20px;right:20px;bottom:20px;height:180px;z-index:5;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;border:2px solid var(--accent);border-radius:14px;padding:12px;background:#fff}
 @media (max-width:640px){header h1{font-size:19px} .col{width:186px;padding:0 5px} .col.now,.col.today{width:270px} .who{font-size:22px} .scroller{min-height:480px} .vac{font-size:13.5px;padding:6px 6px;gap:7px} .vac .spe{font-size:11px} .box{padding:6px 4px} .col .age b{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.scroller{scroll-behavior:auto}.toast{transition:none}}
-header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(15,45,58,.45)}.hbtn:not(.solid){background:rgba(15,45,58,.2);border-color:rgba(255,255,255,.85)}
-.tripchk{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid #bfe3dc;font-size:12.5px;line-height:1.45;color:var(--ink)}
+header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(143,23,232,.45)}.hbtn:not(.solid){background:rgba(143,23,232,.2);border-color:rgba(255,255,255,.85)}
+.tripchk{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--accent-soft);border:1px solid #d9d0fc;font-size:12.5px;line-height:1.45;color:var(--ink)}
 .tripchk ul{margin:4px 0 0;padding-left:18px}.tripchk li{margin:3px 0}.tripchk a{color:var(--accent);font-weight:600}
 /* barre de défilement de la frise, en haut (toujours visible, y compris sur Mac) */
 .topscroll{position:relative;margin:0 20px 10px;height:12px;border-radius:999px;background:#d8ece8;cursor:pointer;touch-action:none}
-.topscroll .th{position:absolute;top:0;bottom:0;left:0;min-width:40px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent3));cursor:grab;box-shadow:0 2px 6px -2px rgba(30,90,114,.5)}
+.topscroll .th{position:absolute;top:0;bottom:0;left:0;min-width:40px;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent3));cursor:grab;box-shadow:0 2px 6px -2px rgba(143,23,232,.5)}
 .topscroll .th:active{cursor:grabbing}
+.topscroll[data-view="0"]{background:#d7eee9}.topscroll[data-view="0"] .th{background:#4a1ee6;box-shadow:0 2px 6px -2px rgba(27,143,149,.5)}
+.topscroll[data-view="1"]{background:#d9e6ee}.topscroll[data-view="1"] .th{background:#3f6f8f;box-shadow:0 2px 6px -2px rgba(63,111,143,.5)}
+.topscroll[data-view="2"]{background:#ebdde7}.topscroll[data-view="2"] .th{background:#7a4a6c;box-shadow:0 2px 6px -2px rgba(122,74,108,.5)}
 .scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
 .pmode{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 20px 8px}
 .pml{font-size:13px;font-weight:700;color:var(--accent)}
@@ -291,9 +295,9 @@ header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(15,45,58,.45)}.hbtn
 @media (max-width:640px){.ctrl #copy{display:inline-block!important}}
 .synmodal{position:fixed;inset:0;background:rgba(15,40,50,.5);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:60;overflow:auto}
 .synmodal[hidden]{display:none}
-.syncard{position:relative;background:#fff;border-radius:20px;max-width:640px;width:100%;overflow:hidden;box-shadow:0 30px 70px -25px rgba(30,90,114,.55)}
+.syncard{position:relative;background:#fff;border-radius:20px;max-width:640px;width:100%;overflow:hidden;box-shadow:0 30px 70px -25px rgba(143,23,232,.55)}
 .sy-x{position:absolute;top:10px;right:12px;color:#fff;z-index:2}
-.sy-head{padding:20px 22px 18px;color:#fff;background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(246,196,69,.28),rgba(246,196,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(129,53,99,.95),rgba(129,53,99,.5) 40%,rgba(129,53,99,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(129,53,99,.55),rgba(129,53,99,.28) 40%,rgba(129,53,99,.08) 70%,rgba(129,53,99,0) 95%),linear-gradient(120deg,#1e5a72 0%,#1b8f95 50%,#22b3a0 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sy-head{padding:20px 22px 18px;color:#fff;background:radial-gradient(ellipse 14% 20% at 100% 0%,rgba(242,191,69,.28),rgba(242,191,69,0) 80%),radial-gradient(ellipse 50% 60% at 100% 0%,rgba(204,47,142,.95),rgba(204,47,142,.5) 40%,rgba(204,47,142,0) 80%),radial-gradient(ellipse 90% 55% at 80% 110%,rgba(204,47,142,.55),rgba(204,47,142,.28) 40%,rgba(204,47,142,.08) 70%,rgba(204,47,142,0) 95%),linear-gradient(120deg,#8f17e8 0%,#4a1ee6 50%,#4a1ee6 100%);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sy-t{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 .sy-who{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
 .sy-d{font-size:13px;opacity:.9}
@@ -304,14 +308,14 @@ header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(15,45,58,.45)}.hbtn
 .sy-s li{display:grid;gap:1px;font-size:14px;line-height:1.4}
 .sy-s li b{font-weight:700;color:var(--ink)} .sy-s li span{color:#475569} .sy-s li small{color:var(--accent);font-size:12px}
 .sy-now{background:var(--todo-soft);border-left-color:var(--todo)} .sy-now h3{color:var(--todo-ink)}
-.sy-no{background:#fbeef3;border-left-color:var(--no)} .sy-no h3{color:var(--no)}
-.sy-ok{background:#eef8f6;border-left-color:var(--ok)} .sy-ok h3{color:var(--ok)}
-.sy-fut,.sy-info{background:#f6f7fa;border-left-color:#94a3b8} .sy-fut h3,.sy-info h3{color:#475569}
+.sy-no{background:#fdeaea;border-left-color:var(--no)} .sy-no h3{color:var(--no)}
+.sy-ok{background:#f2effe;border-left-color:var(--ok)} .sy-ok h3{color:var(--ok)}
+.sy-fut,.sy-info{background:#f6f7fa;border-left-color:#a598c4} .sy-fut h3,.sy-info h3{color:#475569}
 .sy-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sy-chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cfe6e7;color:#155f66}
-.sy-chip.no{border-color:#e9bfd0;color:#7e2448}
+.sy-chip{font-size:12.5px;padding:3px 10px;border-radius:999px;background:#fff;border:1px solid #cfe6e7;color:#3412b8}
+.sy-chip.no{border-color:#e5322d55;color:#a8201c}
 .sy-ref{margin:14px 20px 0;font-size:11.5px;color:var(--muted);line-height:1.4}
-.sy-alt{background:#fff;color:var(--accent);border:1.5px solid #bfe3dc}
+.sy-alt{background:#fff;color:var(--accent);border:1.5px solid #d9d0fc}
 .synact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px 18px}
 @media print{body>*:not(#synmodal){display:none!important}#synmodal{position:static;background:none;padding:0;display:block}.syncard{box-shadow:none;max-width:none;border-radius:0}.synact,.sy-x{display:none}@page{margin:12mm}}
 .bigbtn{display:inline-block!important}
@@ -319,8 +323,237 @@ header h1,header .sub,.ctrl label{text-shadow:0 1px 4px rgba(15,45,58,.45)}.hbtn
 body.big header,body.big .stage,body.big .footob,body.big footer,body.big .syncard{zoom:1.3}
 body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
 @media (max-width:640px){body.big header,body.big .stage,body.big .footob,body.big footer,body.big .syncard{zoom:1.18}body.big .col{width:180px}body.big .col.now,body.big .col.today{width:280px}}
+
+/* ===== Refonte (maquettes FriseHorizontale / FriseAdo12ans) ===== */
+header{padding:12px 20px 12px}
+.hin{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+header .sub{display:none}
+.ctrl{align-items:center}
+.ctrl label{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:12.5px}
+.ctrl label.off{display:none}
+.sitbtn{width:auto;margin:0;min-height:40px;height:40px;padding:0 12px;gap:8px;border-radius:10px;font-size:13.5px}
+.sitbtn .pl{width:22px;height:22px;font-size:13px}
+.sitline{margin:0 20px 8px;font-size:13px;color:var(--accent)}
+.sitline b{font-weight:700}
+.bar{padding-bottom:4px}
+/* vue d'ensemble par période */
+.overview{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:12px;margin:0 20px 12px}
+.ovb{display:grid;gap:8px;align-content:start;text-align:left;font:inherit;color:var(--ink);border:1.5px solid transparent;border-radius:16px;padding:10px 14px 12px;cursor:pointer}
+.ovb.z0{background:#e6f4f1;border-color:#d3ebe6}.ovb.z1{background:#e8f0f4;border-color:#d6e3ea}.ovb.z2{background:#f2eaf0;border-color:#e8d9e3}
+.ovb.cur{border:2px solid var(--accent);box-shadow:0 10px 24px -14px rgba(143,23,232,.55)}
+.ovb:hover{filter:brightness(.98)}
+.ovh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.ovh b{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.ovh small{font-size:12px;color:var(--muted)}
+.ovh em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.ovdots{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 2px}
+.ovfr{display:inline-flex;gap:2px;padding:3px 3px 1px;border:1.5px solid var(--accent);border-radius:10px}
+.ovd{display:grid;justify-items:center;gap:1px;min-width:24px}
+.ovd i{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #a598c4}
+.ovd small{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.ovd.ok i{background:var(--ok);border-color:var(--ok)}
+.ovd.rep i{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 2.5px #ec5a24}
+.ovd.cours i{background:#fff;border-color:#ec5a24;border-width:3px}
+.ovd.today i{width:14px;height:14px;border:0;background:linear-gradient(135deg,#f2bf45,#ec5a24);box-shadow:0 0 0 3px rgba(236,90,36,.22)}
+.ovd.today small{color:var(--todo-ink);font-weight:700}
+.ovd.sit i{border-style:dashed;border-color:#a598c4}
+.ovs{font-size:12.5px;line-height:1.4;color:#475569}
+
+/* cadre des vaccins obligatoires */
+.obfr{display:flex;position:relative;border:2px solid var(--accent);border-radius:18px;padding-top:26px;margin-top:-26px}
+.obfr-l{position:absolute;top:5px;left:12px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.tag{display:inline-block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:#eef1f5;border-radius:999px;padding:1px 7px;margin-top:4px}
+.vac.info{cursor:default;color:#475569}
+.col.sit .dot{border-style:dashed;border-color:#a598c4;background:#fff}
+.col.sit .box{border-style:dashed;box-shadow:none}
+/* vaccin non fait : jamais de croix rouge, « repris aujourd'hui » */
+.vac.s-n{color:var(--todo-ink);background:#fff1e8}
+.vac.s-n .box3{background:#fff;border-color:var(--todo)}
+.vac.s-n .box3::before{content:"";}
+.vac.s-n .spe,.vac.s-n .sch{color:#c8400f}
+.vac em{color:var(--todo-ink)}
+.col.past.no .dot{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px #ec5a24}
+.col.past.cours .dot{background:#fff;border-color:#ec5a24}
+.col.past.cours .age small{color:var(--todo-ink);font-weight:700}
+.col.past .vac.s-u em{color:var(--todo-ink)}
+.lg.no{background:var(--ok);box-shadow:0 0 0 2.5px #ec5a24}
+/* âges à venir : gris ardoise */
+.col.fut .dot{border-color:#a598c4}
+.col.fut .vac::before{background:#a598c4 !important}
+.col.fut .age b{color:#a598c4}
+.lg.fut{border-color:#a598c4 !important}
+
+/* ===== Smartphone : accordéon (maquettes Accordeon65ans / Accordeon14mois) ===== */
+.agebtn,.bigmini,.mbar,.acc-wrap{display:none}
+@media (max-width:640px){
+  header{padding:10px 14px;border-radius:0 0 18px 18px;position:sticky;top:0;z-index:20}
+  .hin{flex-wrap:nowrap;gap:8px;align-items:center}
+  .hin>div:first-child{flex:1;min-width:0}
+  header h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .agebtn{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:12px;border:0;background:#fff;color:var(--accent);font:inherit;font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+  .bigmini{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.8);background:rgba(143,23,232,.2);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+  body.big .bigmini{background:#fff;color:var(--accent)}
+  header .ctrl{display:none}
+  header.ages .ctrl{display:flex;position:absolute;left:10px;right:10px;top:100%;margin-top:6px;padding:12px;border-radius:16px;background:linear-gradient(120deg,#8f17e8,#4a1ee6);box-shadow:0 16px 30px -12px rgba(143,23,232,.6);flex-direction:column;align-items:stretch}
+  header.ages .ctrl .more{display:flex}
+  header.ages .ctrl #copy,header.ages .ctrl #bigtxt,header.ages .ctrl #morebtn{display:none!important}
+  header.ages .ctrl label{justify-content:space-between}
+  header.ages .ctrl #reset{display:inline-flex;align-items:center;justify-content:center;align-self:flex-end;width:auto;height:40px;min-height:40px;padding:0 16px;margin-top:4px;font-size:14px;border-radius:10px;background:rgba(255,255,255,.12)}
+  .hpanel{margin-top:10px;max-height:70vh;overflow:auto}
+  .overview,.topscroll,.scroller,.legend,.intro{display:none!important}
+  .bar{display:none}
+  .stage{padding-top:10px}
+  .acc-wrap{display:grid;gap:8px;padding:0 12px 90px}
+  .acc{border-radius:16px;background:#fff;border:1.5px solid var(--line);overflow:hidden}
+  .acc.past.z0{background:#e6f4f1;border-color:#d3ebe6}.acc.past.z1{background:#e8f0f4;border-color:#d6e3ea}
+  .acc summary{list-style:none;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;min-height:52px;padding:10px 14px;cursor:pointer}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc .at{font-weight:800;font-size:15px;color:var(--ink)}
+  .acc .as{grid-column:1;font-size:13px;color:var(--muted);line-height:1.35}
+  .acc .as small{color:#a598c4;white-space:nowrap}
+  .acc .as b.rep{color:var(--todo-ink);font-weight:700}
+  .acc .chev{grid-column:2;grid-row:1/3;width:10px;height:10px;border-right:2.5px solid #a598c4;border-bottom:2.5px solid #a598c4;transform:rotate(45deg);margin:0 4px 4px}
+  .acc[open] .chev{transform:rotate(-135deg);margin:4px 4px 0}
+  .acc .ab{padding:0 10px 12px;display:grid;gap:4px}
+  .acc .vac{min-height:44px;font-size:14.5px}
+  .ag{background:rgba(255,255,255,.75);border-radius:12px;padding:6px 4px}
+  .agh{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);padding:2px 8px 4px}
+  .agh small{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
+  .acc.fut .at{color:#a598c4}
+  .acc.fut.sit{border-style:dashed}
+  .acc.fut .vac.tri .box3{display:none}
+  .acc.fut .vac::before{content:"";width:8px;height:8px;border-radius:50%;background:#a598c4;margin:5px 6px 0 5px;flex:none}
+  .acc.today{border:2px solid var(--todo);box-shadow:0 14px 30px -14px rgba(236,90,36,.5)}
+  .acc.today summary{background:linear-gradient(135deg,#fff1e8,#fff)}
+  .acc.today .at{color:var(--todo-ink)}
+  .acc.today .ab>.box{border:0;box-shadow:none;padding:0}
+  .acc.today .colhead-now{margin:6px 0 2px}
+  .acc.today .vac:not(.s-y){color:var(--todo-ink);font-weight:700}
+  .acc.today .vac.s-u .box3{border-color:var(--todo)}
+  .acc.auto{display:grid;padding:10px 14px;border-style:dashed}
+  .acch{margin:6px 4px 0;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(251,251,248,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+  .mbar button{flex:1;min-height:48px;border-radius:14px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+  .mbar .m1{border:1.5px solid var(--accent);background:#fff;color:var(--accent)}
+  .mbar .m2{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+  .footob{margin-left:12px;margin-right:12px}
+  body.big .acc-wrap{zoom:1.15}
+}
+
+/* ===== Périodes de la vie : onglets en flèche (remplace les blocs à points) ===== */
+.overview{display:flex;gap:0;margin:0 20px 14px;filter:drop-shadow(0 6px 14px rgba(143,23,232,.12))}
+.overview .ovb{flex:1 1 0;display:grid;gap:4px;align-content:center;min-height:76px;border:0;border-radius:0;padding:10px 34px 10px 40px;margin-left:-14px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%);box-shadow:none;text-align:left;cursor:pointer;transition:background .15s}
+.overview .ovb:first-child{margin-left:0;padding-left:20px;border-radius:16px 0 0 16px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.overview .ovb:last-child{border-radius:0 16px 16px 0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22px 50%);padding-right:20px}
+.overview .ovb.z0{background:#d7eee9}.overview .ovb.z1{background:#d9e6ee}.overview .ovb.z2{background:#ebdde7}
+.overview .ovb:hover{filter:brightness(.97)}
+.overview .ovb.sel.z0{background:#4a1ee6}.overview .ovb.sel.z1{background:#3f6f8f}.overview .ovb.sel.z2{background:#7a4a6c}
+.overview .ovb.sel,.overview .ovb.sel .ovh small,.overview .ovb.sel .ovs{color:#fff}
+.overview .ovb.sel .ovs b{color:#fff}
+.overview .ovb.cur{border:0;box-shadow:none}
+.overview .ovh{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.overview .ovh b{font-size:14px;letter-spacing:.06em}
+.overview .ovs{font-size:13px;color:#334155;line-height:1.4}
+.overview .ovs b.rep{color:var(--todo-ink)}
+.overview .ovs b.here{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:linear-gradient(135deg,#f2bf45,#ec5a24);color:#fff;border-radius:999px;padding:1px 8px}
+.overview .ovb.fut:not(.sel) .ovh b{color:#a598c4}
+@media (max-width:900px){.overview .ovb{padding:8px 26px 8px 32px}.overview .ovs br{display:none}}
+/* la frise n'affiche que la période choisie */
+.track[data-view="0"] .zone:not(.z0),.track[data-view="1"] .zone:not(.z1),.track[data-view="2"] .zone:not(.z2){display:none}
+.track .zone{margin-right:0}
+.track .zt{display:none}
+/* la date du jour est celle par défaut : champ « Au » retiré du bandeau */
+label[for="ref"]{display:none!important}
+.mbar .m1{flex:1.6;font-size:14px;white-space:nowrap}.mbar button{line-height:1.15}.mbar button small{display:block;font-size:11.5px;font-weight:500;opacity:.8;margin-top:2px}
+
+@media (max-width:640px){
+  .accz{display:grid;gap:6px;padding:8px 8px 10px;border-radius:18px}
+  .accz.z0{background:#e6f4f1;border:1px solid #d3ebe6}.accz.z1{background:#e8f0f4;border:1px solid #d6e3ea}.accz.z2{background:#f2eaf0;border:1px solid #e8d9e3}
+  .azh{display:flex;align-items:baseline;gap:8px;padding:2px 6px 2px}
+  .azh b{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#334155}
+  .azh small{font-size:12px;color:var(--muted)}
+  .accz .acc.fut{background:#fff;border-color:transparent}
+  .accz .acc.fut summary{min-height:48px;padding:8px 12px}
+}
+
+@media (max-width:640px){
+  .accz.cur{gap:8px;padding:10px 8px 10px}
+  .accz.cur>.acc.past{background:#fff;border-color:transparent}
+  .accz.cur .acch{margin:4px 6px 0}
+  .accz.fold{display:block;padding:0}
+  .accz.fold>summary{list-style:none;display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;min-height:56px;padding:10px 14px;cursor:pointer}
+  .accz.fold>summary::-webkit-details-marker{display:none}
+  .accz.fold>summary .azh{padding:0}
+  .accz.fold>summary .as{grid-column:1;font-size:13px;color:var(--muted)}
+  .accz.fold>summary .chev{grid-column:2;grid-row:1/3;width:10px;height:10px;border-right:2.5px solid #a598c4;border-bottom:2.5px solid #a598c4;transform:rotate(45deg);margin:0 4px 4px}
+  .accz.fold[open]>summary .chev{transform:rotate(-135deg);margin:4px 4px 0}
+  .accz.fold .azb{display:grid;gap:6px;padding:0 8px 10px}
+}
+
+.agestep{display:none}
+@media (max-width:640px){
+  header h1{font-size:15px;white-space:normal;line-height:1.15}
+  .agestep{display:inline-flex;align-items:center;background:#fff;border-radius:12px;height:44px;flex:none}
+  .agestep .agebtn{height:44px;padding:0 4px;border-radius:0;background:none;font-size:15px;gap:3px}
+  .agestep .agebtn span{font-size:11px;opacity:.7}
+  .agepm{width:36px;height:44px;border:0;background:none;color:var(--accent);font:inherit;font-size:22px;font-weight:800;cursor:pointer;line-height:1}
+  .agepm:active{background:var(--accent-soft)}
+}
+
+@media (max-width:640px){
+  .acc.rest{background:rgba(255,255,255,.6);border-style:dashed}
+  .acc.rest .at{color:#a598c4;font-size:14px}
+}
 </style>
-</head>
+<style>:root{--bg:#ffffff;--accent:#8f17e8;--accent2:#4a1ee6;--accent3:#cc2f8e;--prune:#cc2f8e;--tq:#4a1ee6;--ok:#4a1ee6;--todo:#ec5a24;--todo-ink:#c8400f;--todo-soft:#fff1e8;--no:#e5322d;--warn:#ec5a24}
+body{background:#ffffff!important}header{background:linear-gradient(110deg,#8f17e8 0%,#cc2f8e 45%,#e64525 78%,#f2a33a 100%)!important}
+.zone.z0{background:linear-gradient(180deg,#f7eefe,#fff)!important;border-color:#ddb9fb!important}
+.ovb.z0,.overview .ovb.z0{background:#ead2fd!important;border-color:#ddb9fb!important}
+.overview .ovb.sel.z0,.ovb.sel.z0{background:#a020f0!important}
+.overview .ovb.z0:not(.sel) .ovh b{color:#8a12d6!important}
+.accz.z0,.acc.past.z0{background:#f7eefe!important;border-color:#ddb9fb!important}.accz.z0 .azh b{color:#8a12d6!important}
+.topscroll[data-view="0"]{background:#ead2fd!important}.topscroll[data-view="0"] .th{background:#a020f0!important;box-shadow:none!important}
+.zone.z1{background:linear-gradient(180deg,#fdeff7,#fff)!important;border-color:#f1b8dc!important}
+.ovb.z1,.overview .ovb.z1{background:#f8d2ea!important;border-color:#f1b8dc!important}
+.overview .ovb.sel.z1,.ovb.sel.z1{background:#d42c95!important}
+.overview .ovb.z1:not(.sel) .ovh b{color:#b81c7e!important}
+.accz.z1,.acc.past.z1{background:#fdeff7!important;border-color:#f1b8dc!important}.accz.z1 .azh b{color:#b81c7e!important}
+.topscroll[data-view="1"]{background:#f8d2ea!important}.topscroll[data-view="1"] .th{background:#d42c95!important;box-shadow:none!important}
+.zone.z2{background:linear-gradient(180deg,#fff6e5,#fff)!important;border-color:#fdd690!important}
+.ovb.z2,.overview .ovb.z2{background:#ffe5b8!important;border-color:#fdd690!important}
+.overview .ovb.sel.z2,.ovb.sel.z2{background:#f5a01a!important}
+.overview .ovb.z2:not(.sel) .ovh b{color:#d97200!important}
+.overview .ovb.sel.z2,.overview .ovb.sel.z2 .ovh small,.overview .ovb.sel.z2 .ovs,.overview .ovb.sel.z2 .ovh b,.overview .ovb.sel.z2 .ovs b{color:#1d1530!important}
+.accz.z2,.acc.past.z2{background:#fff6e5!important;border-color:#fdd690!important}.accz.z2 .azh b{color:#d97200!important}
+.topscroll[data-view="2"]{background:#ffe5b8!important}.topscroll[data-view="2"] .th{background:#f5a01a!important;box-shadow:none!important}
+.overview .ovb.sel .ovs b.here{background:#fff!important;color:#c8400f!important}</style><style>
+/* Néon épuré : blanc partout, la couleur pleine seulement pour la période choisie et le bandeau */
+.vac .sch,.acc .sch{color:#5b6170!important}
+.overview .ovb:not(.sel){background:#fff!important;border:1.5px solid #e7e4ee!important}
+.overview .ovb:not(.sel) .ovs{color:#5b6170!important}
+.zone.z0{background:#fff!important;border:1.5px solid #a020f055!important}
+.acc.past.z0{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #a020f0!important}
+.accz.z0{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #a020f0!important}
+.accz.fold.z0{border:1.5px solid #e7e4ee!important;border-left:5px solid #a020f0!important}
+.zone.z1{background:#fff!important;border:1.5px solid #d42c9555!important}
+.acc.past.z1{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #d42c95!important}
+.accz.z1{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #d42c95!important}
+.accz.fold.z1{border:1.5px solid #e7e4ee!important;border-left:5px solid #d42c95!important}
+.zone.z2{background:#fff!important;border:1.5px solid #f5a01a55!important}
+.acc.past.z2{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #f5a01a!important}
+.accz.z2{background:#fff!important;border:1.5px solid #e7e4ee!important;border-left:5px solid #f5a01a!important}
+.accz.fold.z2{border:1.5px solid #e7e4ee!important;border-left:5px solid #f5a01a!important}
+.accz .acc.fut{border:1.5px solid #eeecf3!important}
+</style><style>
+/* smartphone : le panneau d'âge agrandit le bandeau au lieu de flotter dessous */
+.agesclose{display:none}
+@media (max-width:640px){
+  header.ages .hin{flex-wrap:wrap}
+  header.ages .ctrl{position:static!important;flex:1 0 100%;margin:4px 0 0!important;padding:10px 0 0!important;background:none!important;box-shadow:none!important;border-top:1px solid rgba(255,255,255,.3);border-radius:0!important}
+  header.ages .agesclose{display:grid;place-items:center;align-self:center;width:44px;height:32px;margin-top:2px;border:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-size:13px;cursor:pointer}
+  header.ages .ctrl #reset{align-self:flex-start!important}
+}
+</style></head>
 <body>
 <header>
   <div class="hin">
@@ -328,17 +561,20 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
       <h1>Mon calendrier vaccinal</h1>
       <div class="sub">Où en sont vos vaccins, ou ceux de votre enfant ? À remplir seul, carnet de santé en main, ou avec votre médecin, pharmacien, infirmier ou sage-femme. D'après le calendrier des vaccinations en vigueur en France (juillet 2026) ; ne remplace pas l'avis d'un professionnel de santé.</div>
     </div>
+    <span class="agestep"><button type="button" class="agepm" id="agem2" aria-label="Âge précédent">−</button><button type="button" class="agebtn" id="agebtn" aria-expanded="false" aria-label="Date de naissance, âge, dernier rappel tétanos"></button><button type="button" class="agepm" id="agep2" aria-label="Âge suivant">+</button></span>
+    <button type="button" class="bigmini" id="bigmini" title="Gros caractères" aria-label="Gros caractères">A+</button>
     <div class="ctrl">
-      <label for="dob">Naissance<input type="date" id="dob" value="2014-03-15"></label>
+      <label for="dob">Né(e) le<input type="date" id="dob" value="2014-03-15"></label>
       <label for="agev">ou âge<span style="display:flex;gap:6px"><span class="step"><button type="button" id="age-minus" aria-label="Âge précédent">−</button><input type="number" id="agev" min="0" max="110" inputmode="numeric"><button type="button" id="age-plus" aria-label="Âge suivant">+</button></span><span class="unit" id="ageu" role="group" aria-label="Unité"><button type="button" data-u="y" aria-pressed="true">ans</button><button type="button" data-u="m" aria-pressed="false">mois</button></span></span></label>
       <label for="ref" class="more">Au<input type="date" id="ref"></label>
+      <button type="button" class="sitbtn" id="morebtn" aria-expanded="false" aria-controls="hpanel"></button>
       <label for="dtpdate" id="dtpbox">Dernier rappel tétanos<input type="date" id="dtpdate"></label>
-      <button type="button" class="hbtn solid more" id="copy">Résumé pour mon médecin</button>
+      <button type="button" class="hbtn solid more" id="copy">Résumé médecin</button>
       <button type="button" class="hbtn bigbtn" id="bigtxt" aria-pressed="false" title="Agrandir le texte">A+ Gros caractères</button>
       <button type="button" class="hbtn more" id="reset">Tout effacer</button>
+      <button type="button" class="agesclose" id="agesclose" aria-label="Refermer">▲</button>
     </div>
   </div>
-  <button type="button" class="sitbtn" id="morebtn" aria-expanded="false" aria-controls="hpanel"></button>
   <div class="hpanel" id="hpanel">
     <div class="hp-t">Situations particulières et voyage <span class="cnt" id="sit-cnt"></span></div>
   <div class="sitbody">
@@ -373,11 +609,14 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
 <div class="stage">
   <div class="bar">
     <div class="who" id="who"></div>
-    <div class="legend"><span><i class="lg now"></i>À faire</span><span><i class="lg ok"></i>Fait</span><span><i class="lg no"></i>Non fait</span><span><i class="lg fut"></i>À venir</span></div>
+    <div class="legend"><span><i class="lg now"></i>À faire</span><span><i class="lg ok"></i>Fait</span><span><i class="lg no"></i>Non fait, repris aujourd'hui</span><span><i class="lg fut"></i>À venir</span></div>
   </div>
-  <p class="intro">Les vaccins des âges passés sont <b>considérés comme faits</b> : si votre carnet montre qu'un vaccin manque, touchez-le, il passe en rouge et le rattrapage s'affiche.</p>
+  <div class="sitline" id="sitline" hidden></div>
+  <div class="overview" id="overview"></div>
+  <p class="intro">Les vaccins des âges passés sont cochés par défaut : <b>décochez ceux qui n'ont pas été faits</b> d'après votre carnet pour voir les rattrapages, repris dans la colonne d'aujourd'hui.</p>
   <div class="topscroll" id="topscroll" aria-hidden="true"><div class="th"></div></div>
   <div class="scroller" id="scroller"><div class="track" id="track"></div></div>
+  <div class="acc-wrap" id="acc"></div>
 </div>
 
 <div class="footob" id="foot-ob"></div>
@@ -402,7 +641,8 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
 Éditeur : Dre Marie Debord, médecin généraliste, 25 rue du champ de foire, 87130 La Croisille-sur-Briance. Contact : <a href="https://www.medecinslacroisille.com/" target="_blank" rel="noopener">medecinslacroisille.com</a>. Directrice de la publication : Dre Marie Debord.
 <span class="ml">Hébergement : Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis.</span>
 <span class="ml">Aucune donnée n'est collectée, transmise ou stockée par l'éditeur ou l'hébergeur : tout reste exclusivement dans le navigateur de l'utilisateur. Cet outil est une aide d'information selon le calendrier vaccinal officiel ; il ne remplace pas l'avis d'un professionnel de santé.</span></div>
-<footer>Touchez un vaccin d'un âge passé pour le marquer non fait ; touchez un vaccin d'aujourd'hui une fois fait. Outil d'information selon le calendrier officiel : il ne remplace ni votre carnet de santé ni l'avis de votre médecin, pharmacien, infirmier ou sage-femme. Aucune donnée n'est enregistrée ni transmise. <a href="#mentions-legales">Mentions légales</a>.</footer>
+<footer>Décochez un vaccin d'un âge passé s'il n'a pas été fait ; cochez un vaccin d'aujourd'hui une fois fait. Outil d'information selon le calendrier officiel : il ne remplace ni votre carnet de santé ni l'avis de votre médecin, pharmacien, infirmier ou sage-femme. Aucune donnée n'est enregistrée ni transmise. <a href="#mentions-legales">Mentions légales</a>.</footer>
+<div class="mbar"><button type="button" class="m1" id="mb-sit">Situations particulières<small>grossesse, maladie, voyage</small></button><button type="button" class="m2" id="mb-syn">Résumé médecin</button></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <textarea class="copybox" id="copytxt" readonly hidden></textarea>
 
@@ -418,6 +658,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
   function set(on){document.body.classList.toggle('big',on);b.setAttribute('aria-pressed',on);b.textContent=on?'A− Taille normale':'A+ Gros caractères';try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}}
   var on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}
   set(on);
+  document.getElementById('bigmini').addEventListener('click',function(){b.click()});
   b.addEventListener('click',function(){set(!document.body.classList.contains('big'));setTimeout(function(){var s=document.getElementById('scroller'),c=document.querySelector('.col.now');if(c){var r=c.getBoundingClientRect(),sr=s.getBoundingClientRect();s.style.scrollBehavior='auto';s.scrollLeft+=r.left-sr.left-(sr.width-r.width)/2;s.style.scrollBehavior=''}window.dispatchEvent(new Event('resize'))},60)});
 })();
 </script>
@@ -534,7 +775,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
         const n = s.n || 0;
         const target = A >= 12 ? 3 : expected;
         if (n >= 3 || n >= target) {
-          push(item('ok', 'DTCaP-Hib-HépB', n + ' dose(s) reçue(s) : à jour pour l\'âge', { oblig: ob }));
+          push(item('ok', 'DTCaP-Hib-HépB', n + (n > 1 ? ' doses reçues' : ' dose reçue') + ' : à jour pour l\'âge', { oblig: ob }));
           // doses futures restantes du schéma
           sched.slice(n).filter((m) => m > A).forEach((m) => push(item('upcoming', 'DTCaP-Hib-HépB', 'Dose hexavalent à ' + m + ' mois', { when: addMonths(b, m), products: prod, oblig: ob })));
         } else {
@@ -823,7 +1064,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
           else {
             const n = s.n || 0;
             if (n >= 2) push(item('ok', 'Méningocoque B', n + ' doses reçues'));
-            else { const d = earliest(s, 1); push(item('due', 'Méningocoque B', 'Rattrapage MenB : ' + (2 - n) + ' dose(s), ' + whenTxt(d), { products: pB, detail: det, oblig: obM, when: d })); }
+            else { const d = earliest(s, 1); push(item('due', 'Méningocoque B', 'Rattrapage MenB : ' + (2 - n) + ((2 - n) > 1 ? ' doses, ' : ' dose, ') + whenTxt(d), { products: pB, detail: det, oblig: obM, when: d })); }
           }
         }
       } else if (Y >= 15 && Y < 25) {
@@ -922,18 +1163,18 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
           if (Y >= 18) push(item((immuno || preg) ? 'ci' : 'catchup', 'ROR', preg ? 'ROR : statut à vérifier ; si besoin, vacciner après l\'accouchement' : 'Sans preuve écrite de 2 doses : 2 doses à au moins 1 mois d\'intervalle, sans sérologie', { products: p, detail: ci + live + femme + 'Objectif : 2 doses au total pour toute personne née depuis 1980 (3 si la 1re dose a été faite avant 12 mois).', oblig: ob }));
           else if (A === 12) push(item('due', 'ROR', '1re dose ROR de 12 mois (si pas encore faite)', { products: p, oblig: ob, when: today }));
           else if (A >= 16 && A <= 18) { push(item('due', 'ROR', '2e dose ROR de 16-18 mois (si pas encore faite)', { products: p, oblig: ob, when: today })); push(item('check', 'ROR', 'Dose de 12 mois : faite ?', { products: p, oblig: ob })); }
-          else push(item('check', 'ROR', expected + ' dose(s) attendue(s) (12 mois, 16-18 mois)', { products: p, oblig: ob, detail: 'Sans preuve écrite : 2 doses à au moins 1 mois d\'intervalle, sans sérologie préalable.' }));
+          else push(item('check', 'ROR', expected + (expected > 1 ? ' doses attendues' : ' dose attendue') + ' (12 mois, 16-18 mois)', { products: p, oblig: ob, detail: 'Sans preuve écrite : 2 doses à au moins 1 mois d\'intervalle, sans sérologie préalable.' }));
           if (A < 16) push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
           return;
         }
         const n = s.n || 0;
         if (n >= expected) {
-          push(item('ok', 'ROR', n + ' dose(s) reçue(s)', { oblig: ob }));
+          push(item('ok', 'ROR', n + (n > 1 ? ' doses reçues' : ' dose reçue'), { oblig: ob }));
           if (A < 16) push(item('upcoming', 'ROR', 'ROR : 2e dose entre 16 et 18 mois', { when: addMonths(b, 16), products: p, oblig: ob }));
           return;
         }
         const d = earliest(s, 1);
-        push(item((immuno || preg) ? 'ci' : 'due', 'ROR', 'Rattrapage ROR : ' + (expected - n) + ' dose(s), ' + whenTxt(d), { products: p, when: d, oblig: ob, detail: ci + live + femme + 'Intervalle minimal d\'1 mois entre les doses. 2 doses au total (3 si la 1re a été faite avant 12 mois).' }));
+        push(item((immuno || preg) ? 'ci' : 'due', 'ROR', 'Rattrapage ROR : ' + (expected - n) + ((expected - n) > 1 ? ' doses, ' : ' dose, ') + whenTxt(d), { products: p, when: d, oblig: ob, detail: ci + live + femme + 'Intervalle minimal d\'1 mois entre les doses. 2 doses au total (3 si la 1re a été faite avant 12 mois).' }));
         return;
       }
       // Né avant 1980
@@ -971,7 +1212,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
       if (!two && n === 1) gap = 2;
       if (!two && n === 2) gap = 4;
       const d = earliest(s, gap);
-      push(item(Y < 15 ? 'due' : 'catchup', 'HPV', (Y < 15 ? 'HPV : ' : 'Rattrapage HPV : ') + (total - n) + ' dose(s) restante(s), prochaine ' + whenTxt(d), { products: p, when: d, detail: two ? det2 : det3 }));
+      push(item(Y < 15 ? 'due' : 'catchup', 'HPV', (Y < 15 ? 'HPV : ' : 'Rattrapage HPV : ') + (total - n) + ((total - n) > 1 ? ' doses restantes' : ' dose restante') + ', prochaine ' + whenTxt(d), { products: p, when: d, detail: two ? det2 : det3 }));
     })();
 
     // ===================================================================
@@ -1098,7 +1339,7 @@ body.big .col{width:200px}body.big .col.now,body.big .col.today{width:320px}
     // ===================================================================
     if (S.tb && Y < 15) {
       if (immuno || preg) push(item('ci', 'BCG', 'BCG contre-indiqué (immunodépression ou grossesse)'));
-      else push(item(A >= 1 ? 'due' : 'upcoming', 'BCG', 'BCG recommandé (enfant à risque élevé de tuberculose)', { products: 'BCG AJVaccines', detail: 'Dès 1 mois, possible jusqu\'à 15 ans chez l\'enfant à risque non vacciné. Intradermique : 0,05 mL avant 12 mois, 0,1 mL ensuite.', when: A >= 1 ? today : addMonths(b, 1) }));
+      else push(item(A >= 1 ? 'due' : 'upcoming', 'BCG', 'BCG recommandé (enfant à risque élevé de tuberculose)', { products: 'BCG AJVaccines', detail: 'Guyane et Mayotte : tous les nouveau-nés, avant la sortie de maternité. Ailleurs : dès 1 mois chez l\'enfant de moins de 5 ans ayant un facteur de risque identifié (avant la sortie de maternité si un proche a une tuberculose récente) ; de 5 à 15 ans révolus, si facteur de risque et pas de BCG antérieur, après IDR négative. La seule résidence en Île-de-France ne suffit plus. Intradermique : 0,05 mL avant 12 mois, 0,1 mL ensuite. Dose unique', when: A >= 1 ? today : addMonths(b, 1) }));
     }
     if (S.novzv && Y >= 12) {
       const cible = Y < 50;
@@ -1303,26 +1544,25 @@ const $ = (id) => document.getElementById(id);
   const GROUPS = [
     // [clé, libellé, obligation, spécialités] — obligation : 'h' hexavalent (DTP obligatoire pour tous), 1 nés depuis 2018, 2 nés depuis 2023
     { id: 'm0', z: 0, m: 0, m2: 1, l: 'Naissance', d: [['vrsmat', 'VRS : vaccin chez la mère (32-36 SA)', 0, 'Abrysvo', 1], ['vrsnn', 'VRS : anticorps chez le nourrisson', 0, 'Beyfortus (nirsevimab), Enflonsia (clesrovimab)', 1]], note: 'Bronchiolite. Beyfortus n\'est pas un vaccin : 1re saison, si la mère n\'a pas reçu Abrysvo (ou naissance moins de 14 jours après, ou prématurité).' },
-    { id: 'm2', z: 0, m: 2, l: '2 mois', d: [['hexa0', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv0', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota0', 'Rotavirus', 0, 'Rotarix (2 doses), RotaTeq (3 doses)']] },
-    { id: 'm3', z: 0, m: 3, l: '3 mois', d: [['menb0', 'Méningocoque B', 2, 'Bexsero'], ['rota1', 'Rotavirus', 0, 'Rotarix, RotaTeq']] },
-    { id: 'm4', z: 0, m: 4, l: '4 mois', d: [['hexa1', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv1', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota2', 'Rotavirus (si RotaTeq)', 0, 'RotaTeq']] },
+    { id: 'm1', z: 0, m: 1, sit: 1, l: '1 mois', d: [['bcg', 'BCG, si risque élevé de tuberculose', 0, 'BCG AJVaccines', null, 'Dès 1 mois si facteur de risque identifié (avant 5 ans en priorité) ; jusqu\'à 15 ans révolus, après IDR dès 5 ans · Guyane, Mayotte : à la naissance']] },
+    { id: 'm2', z: 0, m: 2, l: '2 mois', d: [['hexa0', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv0', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota0', 'Rotavirus', 'non', 'Rotarix (2 doses), RotaTeq (3 doses)']] },
+    { id: 'm3', z: 0, m: 3, l: '3 mois', d: [['menb0', 'Méningocoque B', 2, 'Bexsero'], ['rota1', 'Rotavirus', 'non', 'Rotarix, RotaTeq']] },
+    { id: 'm4', z: 0, m: 4, l: '4 mois', d: [['hexa1', 'DTCaP-Hib-HépB', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv1', 'Pneumocoque', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)'], ['rota2', 'Rotavirus (si RotaTeq)', 'non', 'RotaTeq']] },
     { id: 'm5', z: 0, m: 5, l: '5 mois', d: [['menb1', 'Méningocoque B', 2, 'Bexsero']] },
     { id: 'm6', z: 0, m: 6, l: '6 mois', d: [['acwy0', 'Méningocoques ACWY', 'acwy', 'Nimenrix']] },
     { id: 'm11', z: 0, m: 11, l: '11 mois', d: [['hexa2', 'DTCaP-Hib-HépB (rappel)', 'h', 'Hexyon, Infanrix Hexa, Vaxelis'], ['pcv2', 'Pneumocoque (rappel)', 1, 'Prevenar 13, Vaxneuvance · Prevenar 20 (HAS 2026)']], note: 'Pneumocoque : la HAS (juillet 2026) recommande Prevenar 20 à 2, 4 et 6 mois + rappel à 11 mois, pas encore intégré au calendrier ni remboursé chez l\'enfant.' },
     { id: 'm12', z: 0, m: 12, l: '12 mois', d: [['ror0', 'ROR 1re dose', 1, 'M-M-RvaxPro, Priorix'], ['acwy1', 'Méningocoques ACWY (rappel)', 'acwy', 'Nimenrix'], ['menb2', 'Méningocoque B (rappel)', 2, 'Bexsero']] },
     { id: 'm16', z: 0, m: 16, l: '16 mois', d: [['ror1', 'ROR 2e dose', 1, 'M-M-RvaxPro, Priorix', 19 / 12, 'Entre 16 et 18 mois']] },
-    { id: 'y2', z: 1, y: 2, l: '2 ans', d: [], note: 'Rattrapage transitoire jusqu\'à 4 ans révolus (veille du 5e anniversaire) si non vacciné : MenB, 2 doses de Bexsero à 1 mois d\'intervalle ; ACWY, 1 dose. Obligatoire pour les enfants nés depuis 2023, recommandé pour ceux nés en 2021-2022.' },
-    { id: 'y6', z: 1, y: 6, l: '6 ans', d: [['dtp6', 'DTCaP', 0, 'Tetravac-acellulaire']] },
+    { id: 'y6', z: 1, y: 6, l: '6 ans', d: [['dtp6', 'DTCaP', 0, 'Tetravac-acellulaire', null, 'Entre 6 et 8 ans']] },
     { id: 'y11', z: 1, y: 11, l: '11 ans', d: [
-      ['dtp11', 'dTcaP', 0, 'Boostrix Tetra, Repevax', 14, 'Entre 11 et 13 ans'],
-      ['acwyado', 'Méningocoques ACWY', 0, 'Nimenrix, MenQuadfi, Menveo', 25, '1 dose entre 11 et 14 ans, même si vacciné dans l\'enfance ; rattrapage jusqu\'à 24 ans révolus'],
-      ['hpv0', 'HPV 1re dose', 0, 'Gardasil 9', 15, 'Entre 11 et 14 ans : schéma à 2 doses'],
-      ['hpv1', 'HPV 2e dose', 0, 'Gardasil 9', 15, '5 à 13 mois après la 1re']] },
+      ['dtp11', 'dTcaP', 0, 'Boostrix Tetra, Repevax', 14, 'De 11 à 13 ans'],
+      ['acwyado', 'Méningocoques ACWY', 0, 'Nimenrix, MenQuadfi, Menveo', 25, 'De 11 à 24 ans révolus · 1 dose, idéalement avant 15 ans, même si vacciné dans l\'enfance'],
+      ['hpv0', 'HPV 1re dose', 0, 'Gardasil 9', 27, 'De 11 à 26 ans révolus · 2 doses si commencé avant 15 ans, 3 après (M0, M2, M6) · possible dès 9 ans'],
+      ['hpv1', 'HPV 2e dose', 0, 'Gardasil 9', 27, '5 à 13 mois après la 1re (schéma à 2 doses)']] },
     { id: 'y12', z: 1, y: 12, l: '12 ans', d: [
       ['vzv', 'Varicelle, si pas d\'antécédent', 0, 'Varivax, Varilrix', 19, 'Entre 12 et 18 ans si pas d\'antécédent clinique (ou histoire douteuse ; sérologie facultative) · 2 doses espacées de 4 à 8 semaines (Varivax) ou 6 à 10 semaines (Varilrix). Fille : test de grossesse négatif avant, contraception le mois suivant chaque dose']] },
     { id: 'y15', z: 1, y: 15, l: '15 ans', d: [
-      ['hpvrt', 'HPV (rattrapage)', 0, 'Gardasil 9', 27, 'Jusqu\'à 26 ans révolus si pas encore fait · 3 doses (M0, M2, M6) ; 2 doses si la 1re a été faite avant 15 ans'],
-      ['menbado', 'Méningocoque B', 0, 'Bexsero, Trumenba', 25, 'Peut être proposé de 15 à 24 ans (remboursé) · Bexsero : 2 doses à 1 mois ; Trumenba : 2 doses à 6 mois']] },
+      ['menbado', 'Méningocoque B', 0, 'Bexsero, Trumenba', 25, 'Proposé de 15 à 24 ans (remboursé) · Bexsero : 2 doses à 1 mois ; Trumenba : 2 doses à 6 mois']] },
     { id: 'y25', z: 2, y: 25, y2: 26, l: '25 ans', d: [['dtp25', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
     { id: 'y45', z: 2, y: 45, y2: 46, l: '45 ans', d: [['dtp45', 'dTcaP', 0, 'Boostrix Tetra, Repevax']] },
     { id: 'y65', z: 2, y: 65, y2: 66, l: '65 ans', d: [['dtp65', 'dTcaP', 0, 'Boostrix Tetra, Repevax'], ['pcvad', 'Pneumocoque (dose unique)', 0, 'Capvaxive (à privilégier, HAS 2026), Prevenar 20', 200, 'Dose unique, à tout âge à partir de 65 ans si pas encore faite'], ['zona0', 'Zona 1re dose', 0, 'Shingrix', 200, 'À tout âge à partir de 65 ans si pas encore fait'], ['zona1', 'Zona 2e dose (M2)', 0, 'Shingrix', 200, '2 mois après la 1re (jusqu\'à 6 mois)']], note: 'Puis grippe (Efluelda, Fluad) et Covid (Comirnaty, Nuvaxovid) chaque automne' },
@@ -1451,10 +1691,9 @@ const $ = (id) => document.getElementById(id);
     const o = document.querySelector('header').classList.contains('open');
     const on = [...document.querySelectorAll('#sits input[type=checkbox]:checked')].filter((x) => x.closest('label') && !x.closest('label').hidden && getComputedStyle(x.closest('label')).display !== 'none').map((x) => { let s = x.closest('label').querySelector('span').textContent.replace('†', '').trim(); if (x.id === 's-travel' && $('t-country').value.trim()) s = 'Voyage : ' + $('t-country').value.trim(); return s; });
     const b = $('morebtn'); b.classList.toggle('on', on.length > 0); b.setAttribute('aria-expanded', o);
-    b.innerHTML = '<span class="pl" aria-hidden="true">' + (o ? '−' : on.length ? on.length : '+') + '</span><span class="tx">' +
-      (on.length ? 'Situations particulières : ' + esc(on.join(' · ')) + '<small>' + (o ? 'Fermer' : 'Modifier') + '</small>'
-        : 'Situations particulières' + '<small>Grossesse, maladie chronique, immunodépression, entourage, voyage…</small>') +
-      '</span><span class="ch" aria-hidden="true">' + (o ? '▴' : '▾') + '</span>';
+    b.title = on.length ? on.join(' · ') : 'Grossesse, maladie chronique, immunodépression, entourage, voyage…';
+    b.innerHTML = '<span class="pl" aria-hidden="true">' + (on.length ? on.length : '+') + '</span><span class="tx">' + 'Situations particulières' + '</span><span class="ch" aria-hidden="true">' + (o ? '▴' : '▾') + '</span>';
+    const sl = $('sitline'); if (sl) { sl.hidden = !on.length; sl.innerHTML = on.length ? '<b>Situations particulières :</b> ' + esc(on.join(' · ')) : ''; }
   }
   let lastSit = {};
   $('dtpdate').addEventListener('input', (e) => { state.dtpDate = e.target.value; render(false); });
@@ -1478,7 +1717,9 @@ const $ = (id) => document.getElementById(id);
   // ---------------- Ordonnance ----------------
   const rxSel = () => Object.keys(state.rx).filter((k) => rxInfo[k]);
   function rxBar() {
-    const el = document.querySelector('.rxbar'); if (!el) return;
+    document.querySelectorAll('.rxbar').forEach((el) => rxBar1(el));
+  }
+  function rxBar1(el) {
     if (PAT) { el.innerHTML = ''; return; }
     const n = rxSel().length, tot = Object.keys(rxInfo).length;
     if (!tot) { el.innerHTML = ''; return; }
@@ -1593,14 +1834,22 @@ const $ = (id) => document.getElementById(id);
     if (e.target.closest('input,textarea,select')) return;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { sc0.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 300, behavior: 'smooth' }); e.preventDefault(); }
   });
-  $('track').addEventListener('click', (e) => {
+  $('overview').addEventListener('click', (e) => {
+    const b = e.target.closest('.ovb'); if (!b) return;
+    viewZone = +b.dataset.zone; $('track').dataset.view = viewZone; $('topscroll').dataset.view = viewZone;
+    [...$('overview').children].forEach((x) => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); });
+    sc0.style.scrollBehavior = 'auto'; sc0.scrollLeft = 0;
+    if (viewZone === curZone) centerOn(document.querySelector('#track .col.now'), false);
+    sc0.style.scrollBehavior = ''; syncTop();
+  });
+  const onTrackClick = (e) => {
     const ag = e.target.closest('button.age[data-a], .dot.go[data-a], button.an[data-a]');
     if (ag) {
       const ref = parseD($('ref').value) || TODAY;
       $('dob').value = iso(E.addMonths(ref, -(+ag.dataset.a))); state.estimated = true; render(true); return;
     }
     const rb = e.target.closest('button.rx[data-rx]');
-    if (rb) { const k = rb.dataset.rx; if (state.rx[k]) delete state.rx[k]; else state.rx[k] = 1; const on = !!state.rx[k]; rb.classList.toggle('on', on); rb.setAttribute('aria-pressed', on); rb.textContent = on ? '✓ Ordo' : '📝 Ordo'; rxBar(); return; }
+    if (rb) { const k = rb.dataset.rx; if (state.rx[k]) delete state.rx[k]; else state.rx[k] = 1; const on = !!state.rx[k]; document.querySelectorAll('button.rx[data-rx="' + k + '"]').forEach((x) => { x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.textContent = on ? '✓ Ordo' : '📝 Ordo'; }); rxBar(); return; }
     const rxb = e.target.closest('[data-rxgo]');
     if (rxb) { const g = rxb.dataset.rxgo; if (g === 'all') { Object.keys(rxInfo).forEach((k) => { state.rx[k] = 1; }); render(false); } else if (g === 'none') { state.rx = {}; render(false); } else openRx(); return; }
     const tb = e.target.closest('button.tri[data-k]');
@@ -1609,7 +1858,11 @@ const $ = (id) => document.getElementById(id);
       if (state.st[k]) delete state.st[k]; else state.st[k] = ds(k) === 'y' ? 'n' : 'y';
       render(false, k); return;
     }
-  });
+  };
+  $('track').addEventListener('click', onTrackClick);
+  $('acc').addEventListener('click', onTrackClick);
+  // seuls les gestes de l'utilisateur sont mémorisés ; sinon : aujourd'hui et le prochain rendez-vous dépliés
+  $('acc').addEventListener('click', (e) => { const sm = e.target.closest('summary'); if (!sm) return; const d = sm.parentElement; if (d.id) setTimeout(() => accUser.set(d.id, d.open), 0); });
 
   // ---------------- Plan (sous la colonne d'aujourd'hui) ----------------
   const SCHED = { 'DTCaP-Hib-HépB': [2, 4, 11], 'Pneumocoque': [2, 4, 11], 'Méningocoque B': [3, 5, 12], 'Rotavirus': [2, 3, 4], 'Méningocoques ACWY': [6, 12] };
@@ -1692,6 +1945,8 @@ const $ = (id) => document.getElementById(id);
     let dtpTxt = r.out.dtp;
     const dtpInBox = carriedVacc.has('dTcaP') || rt.some((i) => /dTcaP|DTCaP/.test(i.vaccine)) || (curNowKeys.some((k) => /^dtp/.test(k) && ds(k) !== 'y'));
     if (dtpTxt && dtpInBox && /maintenant/i.test(dtpTxt) && !/cocooning/.test(dtpTxt)) { const m = /(Ensuite|puis)([^.]*)\./i.exec(dtpTxt); dtpTxt = m ? 'Après ce rappel : ' + m[2].trim().replace(/^à /, 'prochain à ') + '.' : ''; }
+    dtpNext = '';
+    if (Y >= 6 && dtpTxt && !/maintenant/i.test(dtpTxt)) { dtpNext = dtpTxt; dtpTxt = ''; }
     if (Y >= 6 && dtpTxt) h += '<h4>Tétanos</h4><div class="pi now">' + esc(dtpTxt) + (state.dtpDate ? '' : '<div class="d">Estimé d\'après la frise. Saisissez la date exacte du dernier rappel en haut de page si elle est connue.</div>') + '</div>';
     if (false) h += '<div class="vhint">' + nUnchecked + ' vaccin' + (nUnchecked > 1 ? 's' : '') + ' des âges passés non renseigné' + (nUnchecked > 1 ? 's' : '') + ' (gris). Touchez une fois pour « fait », deux fois pour « non fait ».</div>';
 
@@ -1699,6 +1954,10 @@ const $ = (id) => document.getElementById(id);
   }
 
   // ---------------- Rendu ----------------
+  let curZone = 0, viewZone = null, dtpNext = '';
+  const accUser = new Map(), accDef = new Set();
+  const accOpen = { has: (id) => (accUser.has(id) ? accUser.get(id) : accDef.has(id)) };
+  const isMobile = () => matchMedia('(max-width:640px)').matches;
   let nRedCatchable = 0, carriedVacc = new Set(), absorbed = new Set(), nowVacc = new Set();
   let pastKeys = [], lastText = '', lastAgeKey = '', sitItems = [];
   function ageText(A, days) {
@@ -1756,14 +2015,16 @@ const $ = (id) => document.getElementById(id);
 
     pastKeys = [];
     let nUnchecked = 0;
-    const nowGroup = GROUPS.find((g) => phase(g, A, Y) === 'now' && g.d.length);
+    const nowGroup = GROUPS.find((g) => phase(g, A, Y) === 'now' && g.d.length && !g.sit);
     // fenêtres encore ouvertes des rendez-vous passés : à proposer si pas encore fait
     const carry = [];
-    GROUPS.forEach((g) => { if (phase(g, A, Y) === 'past') g.d.forEach((row) => { const till = row[4]; if (till && A / 12 < till && !/^vrs(nn|mat)$/.test(row[0]) && ds(row[0]) !== 'y' && !carry.some((x) => x[0] === row[0])) carry.push(row); }); });
+    GROUPS.forEach((g) => { if (phase(g, A, Y) === 'past' && !g.sit) g.d.forEach((row) => { const till = row[4]; if (till && A / 12 < till && !/^vrs(nn|mat)$/.test(row[0]) && !(row[0] === 'hpv1' && ds('hpv0') !== 'y') && ds(row[0]) !== 'y' && !carry.some((x) => x[0] === row[0])) carry.push(row); }); });
     carriedVacc = new Set(carry.map(([k]) => (/^hpv/.test(k) ? 'HPV' : k === 'acwyado' ? 'Méningocoques ACWY' : k === 'menbado' ? 'Méningocoque B' : k === 'pcvad' ? 'Pneumocoque' : /^zona/.test(k) ? 'Zona' : k === 'vrs' ? 'VRS' : k === 'dtp11' ? 'dTcaP' : k === 'ror1' ? 'ROR' : k === 'vzv' ? 'Varicelle' : k)));
-    const zoneNow = A < 24 ? 0 : Y < 18 ? 1 : 2;
+    const zoneNow = A < 24 ? 0 : Y < 25 ? 1 : 2;
+    curZone = zoneNow;
+    if (ageChanged || viewZone == null) viewZone = zoneNow;
     let nRed = 0; nRedCatchable = 0;
-    const TXT = { u: 'à faire', y: 'fait', n: 'non fait', p: 'considéré comme fait' };
+    const TXT = { u: 'à faire', y: 'fait', n: 'non fait', p: 'coché comme fait, à décocher s\'il n\'a pas été fait' };
     const isOb = (ob) => ob === 'h' || ((ob === 1 || ob === 'acwy') && birth >= new Date(2018, 0, 1)) || (ob === 2 && birth >= new Date(2023, 0, 1));
     // Dose du jour d'un vaccin dont une dose passée est « non faite » : la case devient le rattrapage
     rxInfo = {};
@@ -1800,7 +2061,7 @@ const $ = (id) => document.getElementById(id);
       if (ph !== 'fut' && s0 === 'n') { nRed++; if (catchable(k, c)) nRedCatchable++; }
       if (ph === 'past') pastKeys.push(k);
       const obl = isOb(ob) ? '<span class="ast" title="' + obTitle(ob) + '">*</span>' : '';
-      const missTxt = s0 === 'n' ? (catchable(k, c) ? 'non fait : rattrapage' : 'non fait : plus de rattrapage à cet âge') : '';
+      const missTxt = s0 === 'n' ? (ph === 'past' ? (catchable(k, c) ? '→ repris aujourd\'hui' : 'non fait · plus de rattrapage à cet âge') : 'non fait') : (ph === 'past' && openKeys.has(k) && s0 === 'u' ? (k === 'hpv1' && ds('hpv0') !== 'y' ? 'après la 1re dose' : '→ dans aujourd\'hui') : '');
       if (!PAT && ph === 'now' && s0 !== 'y' && !/contre-indiqué/.test(label)) {
         rxInfo[k] = { label, prod, sch };
         const on = !!state.rx[k];
@@ -1809,7 +2070,8 @@ const $ = (id) => document.getElementById(id);
       return vacBtn(k, label, ph, ob, prod, sch, det, s, s0, obl, missTxt);
     };
     const vacBtn = (k, label, ph, ob, prod, sch, det, s, s0, obl, missTxt) => {
-      return '<button type="button" class="vac tri s-' + s + '" data-k="' + k + '"' + (ph === 'fut' ? ' disabled' : '') + ' aria-label="' + esc(label) + ' : ' + TXT[s] + '"><i class="box3" aria-hidden="true"></i><span>' + obl + esc(label) + (prod ? '<small class="spe">' + esc(prod) + '</small>' : '') + (sch && ph !== 'past' && s0 !== 'y' ? '<small class="sch">' + esc(sch) + '</small>' : '') + (det && s0 !== 'y' ? '<small class="det">' + esc(det) + '</small>' : '') + (missTxt ? '<em>' + missTxt + '</em>' : '') + '</span></button>';
+      const tag = '';
+      return '<button type="button" class="vac tri s-' + s + '" data-k="' + k + '"' + (ph === 'fut' ? ' disabled' : '') + ' aria-label="' + esc(label) + ' : ' + TXT[s] + '"><i class="box3" aria-hidden="true"></i><span>' + obl + esc(label) + (prod ? '<small class="spe">' + esc(prod) + '</small>' : '') + (sch && ph !== 'past' && s0 !== 'y' ? '<small class="sch">' + esc(sch) + '</small>' : '') + (det && s0 !== 'y' ? '<small class="det">' + esc(det) + '</small>' : '') + (missTxt ? '<em>' + missTxt + '</em>' : '') + (tag || '') + '</span></button>';
     };
     // flèches de part et d'autre de l'âge du jour : rendez-vous précédent / suivant de la frise
     const AGES = GROUPS.map((g) => (g.m != null ? g.m : g.y * 12)).sort((a, b) => a - b);
@@ -1818,15 +2080,25 @@ const $ = (id) => document.getElementById(id);
     const lbl = (m) => (m < 24 ? m + ' mois' : Math.floor(m / 12) + ' ans');
     const navAge = (inner) => '<div class="todnav">' + (prevA != null ? '<button type="button" class="an" data-a="' + prevA + '" aria-label="Rendez-vous précédent : ' + lbl(prevA) + '" title="' + lbl(prevA) + '">‹</button>' : '<span class="an off"></span>') + inner +
       (nextA != null ? '<button type="button" class="an" data-a="' + nextA + '" aria-label="Rendez-vous suivant : ' + lbl(nextA) + '" title="' + lbl(nextA) + '">›</button>' : '<span class="an off"></span>') + '</div>';
+    const sitColHTML = (g, ph) => {
+      const ageM = g.m != null ? g.m : g.y * 12;
+      const when = g.m != null ? E.addMonths(birth, g.m) : E.atAge(birth, g.y);
+      return '<div class="col sit ' + (ph === 'past' ? 'past' : 'fut') + '" id="c-' + g.id + '"><button type="button" class="age" data-a="' + ageM + '" title="Aller à ' + esc(g.l) + '"><b>' + esc(g.l) + '</b><small>' + esc(E.fmtMY(when)) + '</small></button>' +
+        '<div class="dot go" data-a="' + ageM + '"></div><div class="box">' + g.d.map(([k, l, , pr, , sch]) => '<div class="vac info"><span>' + esc(l) + '<small class="spe">' + esc(pr) + '</small><small class="sch">' + esc(sch) + '</small><i class="tag sit">selon situation</i></span></div>').join('') + '</div></div>';
+    };
+    const coursKeys = (g) => g.d.filter(([k]) => openKeys.has(k) && ds(k) === 'u' && !/^vrs(nn|mat)$/.test(k) && !(k === 'hpv1' && ds('hpv0') !== 'y'));
+    const isCours = (g, ph) => ph === 'past' && coursKeys(g).length > 0;
     const colHTML = (g, ph, withPlan) => {
-      let items = g.d.filter(([k]) => visible(k, c));
+      if (g.sit) return sitColHTML(g, ph);
+      let items = g.d.filter(([k]) => visible(k, c) && !(ph === 'now' && k === 'hpv1' && ds('hpv0') !== 'y'));
       if (ph === 'now') items = items.map((row) => absorbRow(row));
       const extra = ph === 'now' ? seasonRows.map((x) => [x.id, x.id === 'grippe' ? (x.prop ? 'Grippe (proposable cette saison)' : 'Grippe (cette saison)') : 'Covid-19 (cette saison)', 0, x.id === 'grippe' ? (Y >= 65 ? 'Efluelda, Fluad (de préférence)' : 'Influvac, Vaxigrip, Flucelvax') : 'Comirnaty, Nuvaxovid']) : [];
       const all = items.concat(extra);
       let st = '';
       if (ph !== 'fut' && items.length) { const v = items.map(([k]) => ds(k)); st = v.includes('n') ? ' no' : (ph === 'past' && v.every((x) => x === 'y')) ? ' ok' : ''; }
+      if (isCours(g, ph)) st += ' cours';
       const when = g.m != null ? E.addMonths(birth, g.m) : E.atAge(birth, g.y);
-      const sub = ph === 'now' ? 'aujourd\'hui' : E.fmtMY(when);
+      const sub = ph === 'now' ? 'aujourd\'hui' : isCours(g, ph) ? 'encore possible' : E.fmtMY(when);
       const ageM = g.m != null ? g.m : g.y * 12;
       return '<div class="col ' + ph + st + '" id="c-' + g.id + '">' +
         (ph === 'now' ? navAge('<div class="age"><b>' + esc(g.l) + '</b><small>' + esc(sub) + '</small></div>') : '<button type="button" class="age" data-a="' + ageM + '" title="Aller à ' + esc(g.l) + '"><b>' + esc(g.l) + '</b><small>' + esc(sub) + '</small></button>') +
@@ -1834,6 +2106,80 @@ const $ = (id) => document.getElementById(id);
         '<div class="box">' + (all.length ? all.map(([k, l, ob, pr, , sch, det]) => vacHTML(k, l, ph, ob, pr, sch, det)).join('') : '') + (g.note ? '<div class="note">' + esc(g.note) + '</div>' : '') +
         (ph === 'now' ? todoRowsHTML() : '') + (ph === 'now' && carry.length ? carryHTML() : '') + '</div>' + (ph === 'now' ? '<div class="rxbar"></div>' : '') +
         '' + '</div>';
+    };
+    const whenOf = (g) => (g.m != null ? E.addMonths(birth, g.m) : E.atAge(birth, g.y));
+    // Périodes de la vie : trois onglets en flèche ; la frise n'affiche que la période choisie
+    const ZR = ['naissance à 18 mois', '2 à 24 ans', '25 ans et plus'];
+    const overviewHTML = () => ZONES.map((z, zi) => {
+      const gs = GROUPS.filter((g) => g.z === zi && !g.sit);
+      let nRep = 0, next = null;
+      gs.forEach((g) => {
+        const ph = phase(g, A, Y);
+        if ((ph === 'fut' || ph === 'now') && g !== nowGroup && !next) next = g;
+        if (ph === 'past') nRep += g.d.filter(([k]) => ds(k) === 'n').length;
+      });
+      const nCours = gs.filter((g) => isCours(g, phase(g, A, Y))).reduce((a, g) => a + coursKeys(g).length, 0);
+      const nxt = next ? next.l + ' (' + E.fmtMY(whenOf(next)) + ')' : '';
+      const st = zi < zoneNow ? 'past' : zi === zoneNow ? 'cur' : 'fut';
+      const rep = nRep ? '<b class="rep">' + nRep + ' non fait' + (nRep > 1 ? 's' : '') + ', repris aujourd\'hui</b>' : '';
+      const line = st === 'past' ? (rep || 'Terminé · ' + gs.length + ' rendez-vous faits')
+        : st === 'cur' ? '<b class="here">Vous êtes ici</b>' + (rep ? ' · ' + rep : nCours ? ' · ' + nCours + ' vaccin' + (nCours > 1 ? 's' : '') + ' encore possible' + (nCours > 1 ? 's' : '') : '') + (nxt ? '<br>Prochain : ' + esc(nxt) : '')
+        : gs.length + ' rendez-vous · dès ' + esc(nxt);
+      return '<button type="button" class="ovb ' + st + ' z' + zi + (zi === viewZone ? ' sel' : '') + '" data-zone="' + zi + '" aria-pressed="' + (zi === viewZone) + '"><span class="ovh"><b>' + z.l + '</b><small>' + ZR[zi] + '</small></span><span class="ovs">' + line + '</span></button>';
+    }).join('');
+    // ---------- Smartphone : accordéon (passé replié, aujourd'hui déplié, futur en lignes courtes) ----------
+    const showG = (g) => !(g.sit && Y >= 15);
+    const accDet = (id, cls, title, sub, body) => '<details class="acc ' + cls + '" id="' + id + '"' + (accOpen.has(id) ? ' open' : '') + '><summary><span class="at">' + title + '</span><span class="as">' + sub + '</span><i class="chev" aria-hidden="true"></i></summary><div class="ab">' + body + '</div></details>';
+    const pastBody = (gs) => gs.map((g) => '<div class="ag"><div class="agh">' + esc(g.l) + ' <small>' + esc(E.fmtMY(whenOf(g))) + '</small></div>' +
+      (g.sit ? g.d.map(([, l, , pr, , sch]) => '<div class="vac info"><span>' + esc(l) + '<small class="spe">' + esc(pr) + '</small><small class="sch">' + esc(sch) + '</small><i class="tag sit">selon situation</i></span></div>').join('')
+        : g.d.map(([k, l, ob, pr, , sch, det]) => vacHTML(k, l, 'past', ob, pr, sch, det)).join('')) + '</div>').join('');
+    const pastSub = (gs) => {
+      const real = gs.filter((g) => !g.sit);
+      const nN = real.reduce((a, g) => a + g.d.filter(([k]) => ds(k) === 'n').length, 0);
+      const nC = real.filter((g) => isCours(g, 'past')).reduce((a, g) => a + coursKeys(g).length, 0);
+      return real.length + ' rendez-vous · ' + (nN ? '<b class="rep">' + nN + ' non fait' + (nN > 1 ? 's' : '') + ', repris aujourd\'hui</b>' : nC ? '<b class="rep">' + nC + ' vaccin' + (nC > 1 ? 's' : '') + ' encore possible' + (nC > 1 ? 's' : '') + '</b>' : 'décochez ceux qui n\'ont pas été faits pour voir les rattrapages');
+    };
+    const futLine = (g) => {
+      const labs = [...new Set(g.d.map(([, l]) => l.replace(/, si pas d'antécédent/, ' si pas eue').replace(/ (1re|2e) dose( \(M2\))?$/, '').replace(/ \((dose unique|rappel)\)$/, '')))];
+      return accDet('acc-f-' + g.id, 'fut' + (g.sit ? ' sit' : ''), esc(g.l), esc(labs.join(' · ')) + ' <small>' + esc(E.fmtMY(whenOf(g))) + '</small>',
+        g.d.map(([k, l, ob, pr, , sch, det]) => g.sit ? '<div class="vac info"><span>' + esc(l) + '<small class="spe">' + esc(pr) + '</small><small class="sch">' + esc(sch) + '</small><i class="tag sit">selon situation</i></span></div>' : vacHTML(k, l, 'fut', ob, pr, sch, det)).join(''));
+    };
+    const ZRANGE = ['naissance à 18 mois', '2 à 24 ans', '25 ans et plus'];
+    const accHTML = () => {
+      let h = '';
+      const nowEl = $('track').querySelector('.col.now');
+      const nextG = GROUPS.find((g) => showG(g) && !g.sit && g !== nowGroup && phase(g, A, Y) !== 'past');
+      accDef.clear(); accDef.add('acc-today');
+      if (nextG) accDef.add('acc-f-' + nextG.id);
+      ZONES.forEach((z, zi) => {
+        const gs = GROUPS.filter((g) => g.z === zi && showG(g));
+        const past = gs.filter((g) => phase(g, A, Y) === 'past' || (g.sit && phase(g, A, Y) === 'now'));
+        const fut = gs.filter((g) => !past.includes(g) && g !== nowGroup && g !== nextG);
+        if (zi < zoneNow) {
+          h += accDet('acc-z' + zi, 'past z' + zi, z.l, pastSub(gs), pastBody(gs)); return;
+        }
+        if (zi > zoneNow) {
+          // période à venir : une ligne repliée (nombre de rendez-vous), à dérouler
+          if (nextG && nextG.z === zi) {
+            // le prochain rendez-vous tombe dans cette période : il s'affiche dans son cadre
+            h += '<section class="accz cur z' + zi + '"><div class="azh"><b>' + z.l + '</b><small>' + esc(ZRANGE[zi]) + '</small></div><div class="acch">Prochain rendez-vous</div>' + futLine(nextG) + (fut.length ? '<details class="acc rest" id="acc-r' + zi + '"' + (accOpen.has('acc-r' + zi) ? ' open' : '') + '><summary><span class="at">Puis ' + fut.length + ' rendez-vous</span><span class="as">' + (fut.length > 1 ? 'de ' + esc(fut[0].l) + ' à ' + esc(fut[fut.length - 1].l) : 'à ' + esc(fut[0].l)) + '</span><i class="chev" aria-hidden="true"></i></summary><div class="ab">' + fut.map(futLine).join('') + '</div></details>' : '') + '</section>';
+            return;
+          }
+          if (!fut.length) return;
+          h += '<details class="accz fold z' + zi + '" id="acc-z' + zi + '"' + (accOpen.has('acc-z' + zi) ? ' open' : '') + '><summary><span class="azh"><b>' + z.l + '</b><small>' + esc(ZRANGE[zi]) + '</small></span><span class="as">' + fut.length + ' rendez-vous suivant' + (fut.length > 1 ? 's' : '') + ' · ' + (fut.length > 1 ? 'de ' + esc(fut[0].l) + ' à ' + esc(fut[fut.length - 1].l) : 'à ' + esc(fut[0].l)) + '</span><i class="chev" aria-hidden="true"></i></summary><div class="azb">' + fut.map(futLine).join('') + '</div></details>';
+          return;
+        }
+        // période en cours : encadrée dans sa couleur, avec le passé, aujourd'hui et les prochains rendez-vous
+        h += '<section class="accz cur z' + zi + '"><div class="azh"><b>' + z.l + '</b><small>' + esc(ZRANGE[zi]) + '</small></div>';
+        if (past.length) h += accDet('acc-p' + zi, 'past', esc(past[0].l === past[past.length - 1].l ? past[0].l : past[0].l.replace(/ (mois|ans)$/, '') + ' à ' + past[past.length - 1].l), pastSub(past), pastBody(past));
+        const body = nowEl ? [...nowEl.children].filter((x) => !x.matches('.todnav,.dot,.age')).map((x) => x.outerHTML).join('').replace(/ id="[^"]*"/g, '') : '';
+        h += '<details class="acc today" id="acc-today"' + (accOpen.has('acc-today') ? ' open' : '') + '><summary><span class="at">Aujourd\'hui · ' + esc(ageTxt) + '</span><span class="as">' + esc(E.fmt(ref)) + (nowGroup ? ' · rendez-vous de ' + esc(nowGroup.l) : '') + '</span><i class="chev" aria-hidden="true"></i></summary><div class="ab">' + body + '</div></details>';
+        if (nextG && nextG.z === zi) h += '<div class="acch">Prochain rendez-vous</div>' + futLine(nextG);
+        h += (fut.length ? '<details class="acc rest" id="acc-r' + zi + '"' + (accOpen.has('acc-r' + zi) ? ' open' : '') + '><summary><span class="at">Puis ' + fut.length + ' rendez-vous</span><span class="as">' + (fut.length > 1 ? 'de ' + esc(fut[0].l) + ' à ' + esc(fut[fut.length - 1].l) : 'à ' + esc(fut[0].l)) + '</span><i class="chev" aria-hidden="true"></i></summary><div class="ab">' + fut.map(futLine).join('') + '</div></details>' : '');
+        h += '</section>';
+      });
+      if (Y >= 65 || seasonRows.length) h += '<div class="acc auto"><span class="at">Chaque automne</span><span class="as">Grippe · Covid-19' + (Y >= 65 ? ' (Efluelda, Fluad · Comirnaty, Nuvaxovid)' : '') + '</span></div>';
+      return h;
     };
     // Tout ce qui est à faire aujourd'hui (rattrapages, situations, VRS) dans la même case
     const todoRowsHTML = () => {
@@ -1848,21 +2194,34 @@ const $ = (id) => document.getElementById(id);
       if (vrsRow) rows.unshift(vacHTML(vrsRow[0], vrsRow[1], 'now', 0, vrsRow[3], vrsRow[5], vrsRow[6]));
       return rows.join('');
     };
-    const carryHTML = () => '<div class="carryh">Encore possible, si pas encore fait</div>' + carry.map(([k, l, ob, pr, , sch]) => vacHTML(k, l, 'now', ob, pr, k === 'acwyado' && Y >= 15 ? 'Rattrapage jusqu\'à 24 ans révolus · 1 dose' : k === 'dtp11' ? 'Rappel de 11-13 ans pas encore fait' : sch)).join('');
+    const avant = (y) => ' · avant le ' + E.fmt(E.atAge(birth, y)) + ' (' + y + ' ans)';
+    const carrySch = (k, sch) => {
+      if (k === 'acwyado' && Y >= 15) return 'Rattrapage jusqu\'à 24 ans révolus · 1 dose' + (Y === 24 ? avant(25) : '');
+      if (k === 'menbado' && Y === 24) return sch + avant(25);
+      if (k === 'dtp11') return 'Rappel de 11 à 13 ans, si pas encore fait';
+      if (k === 'hpv0' && Y >= 15) return 'Rattrapage jusqu\'à 26 ans révolus · 3 doses (M0, M2, M6)' + (Y === 26 ? avant(27) : '');
+      if (k === 'hpv1') return Y < 15 ? '5 à 13 mois après la 1re dose' : 'Si 1re dose avant 15 ans : 5 à 13 mois après ; sinon 2 mois après, puis 3e dose 6 mois après la 1re';
+      return sch;
+    };
+    const carryHTML = () => '<div class="carryh">' + (Y >= 11 && Y < 15 ? 'Recommandés à cet âge, si pas encore faits' : 'Rattrapage possible, si pas encore fait') + '</div>' + carry.map(([k, l, ob, pr, , sch]) => vacHTML(k, l, 'now', ob, pr, carrySch(k, sch))).join('');
     // première passe pour compter les cases passées non cochées
     let html = '';
     ZONES.forEach((z, zi) => {
       let cols = '';
-      const gs = GROUPS.filter((g) => g.z === zi && (g.d.some(([k]) => visible(k, c)) || g.note && !g.d.length));
+      const gs = GROUPS.filter((g) => g.z === zi && !(g.sit && Y >= 15) && (g.d.some(([k]) => visible(k, c)) || g.note && !g.d.length));
       let todayPlaced = false;
+      const obFrame = false;
+      let inFr = false;
       gs.forEach((g) => {
         const ph = phase(g, A, Y);
+        if (obFrame && !inFr && g.m >= 2) { cols += '<div class="obfr"><span class="obfr-l">Vaccins obligatoires · 2 à 18 mois</span>'; inFr = true; }
         if (!nowGroup && !todayPlaced && zi === zoneNow && ph === 'fut') { cols += '@@TODAY@@'; todayPlaced = true; }
         cols += (g === nowGroup ? '@@NOW:' + g.id + '@@' : colHTML(g, ph, false));
       });
       if (!nowGroup && !todayPlaced && zi === zoneNow) cols += '@@TODAY@@';
+      if (inFr) cols += '</div>';
       const oblig = '';
-      html += '<section class="zone z' + zi + '"><div class="zt">' + z.l + (z.s ? '<small>' + z.s + '</small>' : '') + '</div>' + oblig + '<div class="cols">' + cols + '</div></section>';
+      html += '<section class="zone z' + zi + '" id="zone' + zi + '"><div class="zt">' + z.l + (z.s ? '<small>' + z.s + '</small>' : '') + '</div>' + oblig + '<div class="cols">' + cols + '</div></section>';
     });
     // colonne d'aujourd'hui (après le comptage)
     const nowHTML = nowGroup ? colHTML(nowGroup, 'now', false) : '';
@@ -1875,6 +2234,11 @@ const $ = (id) => document.getElementById(id);
         '<div class="colhead-now">' + NOWLBL() + '</div><div class="box">' + extra + todoT + (carry.length ? carryHTML() : '') + (!extra && !carry.length && !todoT ? '<div class="note">Rien à faire aujourd\'hui.</div>' : '') + '</div><div class="rxbar"></div>' + plan + '</div>');
     }
     $('track').innerHTML = html;
+    $('overview').innerHTML = overviewHTML();
+    $('track').dataset.view = viewZone; $('topscroll').dataset.view = viewZone;
+    if (ageChanged) accUser.clear();
+    $('acc').innerHTML = accHTML();
+    $('agebtn').innerHTML = esc(A < 24 ? A + ' mois' : Y + ' ans') + ' <span aria-hidden="true">▾</span>';
     rxBar(); syncTop();
     const by = birth.getFullYear();
     const pat = birth >= new Date(2023, 0, 1) ? 'DTP, coqueluche, Hib, hépatite B, pneumocoque, ROR, méningocoques ACWY et B'
@@ -1883,8 +2247,9 @@ const $ = (id) => document.getElementById(id);
     $('foot-ob').innerHTML = '<b><span class="ast">*</span> Vaccinations obligatoires de l\'enfant, selon l\'année de naissance.</b> ' +
       'Nés avant le 1er janvier 2018 : diphtérie, tétanos, poliomyélite. ' +
       'Nés depuis le 1er janvier 2018 : 11 vaccinations (diphtérie, tétanos, poliomyélite, coqueluche, Haemophilus influenzae b, hépatite B, pneumocoque, rougeole, oreillons, rubéole, méningocoque C). ' +
-      'Depuis le 1er janvier 2025, le méningocoque C est remplacé par les méningocoques ACWY, et le méningocoque B devient obligatoire ; le calendrier 2026 l\'applique aux enfants nés depuis le 1er janvier 2023 (rattrapage obligatoire s\'ils n\'ont pas été vaccinés avant 2 ans). Rotavirus, BCG et Beyfortus : non obligatoires. ' +
-      '<span class="pat">Pour ce patient (né en ' + by + ') : ' + pat + '.</span>';
+      'Depuis le 1er janvier 2025, le méningocoque C est remplacé par les méningocoques ACWY, et le méningocoque B devient obligatoire ; obligation entrée en vigueur le 1er janvier 2025 (décret n° 2024-694 du 5 juillet 2024, LFSS 2024) pour les enfants de moins de 2 ans à cette date, soit les enfants nés depuis le 1er janvier 2023. Rotavirus, BCG et Beyfortus : non obligatoires. ' +
+      '<span class="pat">Pour ce patient (né en ' + by + ') : ' + pat + '.</span>' +
+      '<span class="ml"><b>BCG (selon situation, calendrier 2026)</b> : non obligatoire. Guyane et Mayotte : tous les nouveau-nés, avant la sortie de maternité. Ailleurs : enfant de moins de 5 ans ayant un facteur de risque de tuberculose identifié (né dans un pays de forte incidence ou parent originaire d\'un tel pays, séjour prévu d\'au moins un mois d\'affilée dans un tel pays, antécédents familiaux ou proche atteint de tuberculose, situation jugée à risque par le médecin), dès 1 mois, ou avant la sortie de maternité si un proche a une tuberculose récente ; de 5 à 15 ans révolus, mêmes facteurs de risque, sans BCG antérieur, après IDR à la tuberculine négative. La seule résidence en Île-de-France ne justifie plus la vaccination. Cochez « Risque élevé de tuberculose » dans la situation pour l\'afficher aujourd\'hui.</span>';
 
     $('who').innerHTML = esc(ageTxt) + '<small>' + (state.estimated ? 'naissance estimée vers ' + esc(E.fmtMY(birth)) : 'né(e) le ' + esc(E.fmt(birth))) + (ref.getTime() !== TODAY.getTime() ? ' · au ' + esc(E.fmt(ref)) : '') + '</small>';
     curIdx = monthsToIdx(A);
@@ -1899,6 +2264,7 @@ const $ = (id) => document.getElementById(id);
       const target = document.querySelector('.col.now');
       if (target) { const sc = $('scroller'); const tr = target.getBoundingClientRect(), sr = sc.getBoundingClientRect(); const prev = sc.style.scrollBehavior; sc.style.scrollBehavior = 'auto'; sc.scrollLeft = Math.max(0, sc.scrollLeft + tr.left - sr.left - sc.clientWidth / 2 + tr.width / 2); sc.style.scrollBehavior = prev; }
     }
+    if (ageChanged && isMobile()) { const t = $('acc-today'); if (t) requestAnimationFrame(() => { const y = t.getBoundingClientRect().top + window.scrollY - 70; window.scrollTo({ top: Math.max(0, y), behavior: 'auto' }); }); }
     if (focusKey) { const el = document.querySelector('[data-k="' + focusKey + '"]') || $(focusKey); if (el) el.focus({ preventScroll: true }); }
 
     // synthèse
@@ -1913,30 +2279,32 @@ const $ = (id) => document.getElementById(id);
     if (seas.length) { L.push('', 'Cette saison :'); seas.forEach((i) => L.push('- ' + i.title)); }
     if (done.length) L.push('', 'Fait : ' + done.map((k) => lab[k] || k).join(', '));
     if (notDone.length) L.push('', 'Non fait : ' + notDone.map((k) => lab[k] || k).join(', '));
-    if (r.out.dtp) L.push('', 'Tétanos : ' + r.out.dtp);
-    if (tripPlan) { L.push('', 'Voyage : ' + tripPlan.country.n + ' (' + ({ court: '< 1 mois', long: '1 à 3 mois', expat: '> 3 mois' }[state.tdur]) + ')'); tripPlan.items.filter((i) => i.lvl !== 'maj').forEach((i) => L.push('- ' + ({ obl: 'Obligatoire', rec: 'Recommandé', cond: 'Selon le séjour', ci: 'À éviter' }[i.lvl]) + ' : ' + i.v + ' — ' + i.t)); }
-    if (sitItems.length) { L.push('', 'Situations particulières :'); sitItems.forEach((i) => L.push('- ' + i.vaccine + ' : ' + i.title + (i.when && i.cat === 'upcoming' ? ' (' + E.fmt(i.when) + ')' : ''))); }
-    const nextG = GROUPS.find((g) => phase(g, A, Y) === 'fut' && g.d.some(([k]) => visible(k, c)));
-    if (nextG) L.push('', 'Prochain rendez-vous : ' + nextG.l + ' (' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)) + ') : ' + nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l).join(', '));
-    L.push('', 'Réf. : calendrier des vaccinations 2026 (ministère de la santé, juillet 2026).');
-    lastText = L.join('\n');
-    // version mise en page
-    const S = [];
     // exactement ce qu'affiche la case du jour (pas de doublon avec les rattrapages)
     const nowList = [], simple = false;
-    document.querySelectorAll('.col.now .box .vac:not(.s-y)').forEach((el) => {
+    document.querySelectorAll('#track .col.now .box .vac:not(.s-y)').forEach((el) => {
       const sp = el.querySelector('span'); if (!sp) return;
       const v = [...sp.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
       const sch = el.querySelector('.sch'), spe = el.querySelector('.spe');
       if (v && !/contre-indiqué/.test(v)) nowList.push({ v, t: sch ? sch.textContent : '', p: simple || !spe ? '' : spe.textContent });
     });
-    if (nowList.length) S.push({ c: 'now', h: PAT ? 'À voir avec votre médecin' : 'À faire maintenant', items: nowList });
+    const tetOK = r.out.dtp && /maintenant/.test(r.out.dtp) && !nowList.some((x) => /^d?T|DTCaP|dTcaP|DT-Polio/.test(x.v));
+    if (tetOK) L.push('', 'Tétanos : ' + r.out.dtp);
+    if (!nowList.length) L.push('', 'Rien à faire aujourd\'hui d\'après le calendrier.');
+    if (tripPlan) { L.push('', 'Voyage : ' + tripPlan.country.n + ' (' + ({ court: '< 1 mois', long: '1 à 3 mois', expat: '> 3 mois' }[state.tdur]) + ')'); tripPlan.items.filter((i) => i.lvl !== 'maj').forEach((i) => L.push('- ' + ({ obl: 'Obligatoire', rec: 'Recommandé', cond: 'Selon le séjour', ci: 'À éviter' }[i.lvl]) + ' : ' + i.v + ' — ' + i.t)); }
+    if (sitItems.length) { L.push('', 'Situations particulières :'); sitItems.forEach((i) => L.push('- ' + i.vaccine + ' : ' + i.title + (i.when && i.cat === 'upcoming' ? ' (' + E.fmt(i.when) + ')' : ''))); }
+    const nextG = GROUPS.find((g) => phase(g, A, Y) === 'fut' && g.d.some(([k]) => visible(k, c)));
+    if (nextG) L.push('', 'Prochain rendez-vous : ' + nextG.l + ' (' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)) + ') : ' + [...new Set(nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l.replace(/^HPV .*/, 'HPV')))].join(', '));
+    L.push('', 'Réf. : calendrier des vaccinations 2026 (ministère de la santé, juillet 2026).');
+    lastText = L.join('\n');
+    // version mise en page
+    const S = [];
+    S.push(nowList.length ? { c: 'now', h: PAT ? 'À voir avec votre médecin' : 'À faire maintenant', items: nowList } : { c: 'ok', h: 'Aujourd\'hui', items: [{ t: 'Rien à faire aujourd\'hui d\'après le calendrier.' }] });
     const ci = rt.filter((i) => i.cat === 'ci');
     if (ci.length) S.push({ c: 'no', h: 'À éviter', items: ci.map((i) => ({ v: i.vaccine, t: i.title })) });
     if (sitItems.length) S.push({ c: 'sit', h: 'Situations particulières', items: sitItems.map((i) => ({ v: i.vaccine, t: i.title + (i.when && i.cat === 'upcoming' ? ' (' + E.fmt(i.when) + ')' : '') })) });
     if (tripPlan) S.push({ c: 'trip', h: 'Voyage : ' + tripPlan.country.n, items: tripPlan.items.filter((i) => i.lvl !== 'maj').map((i) => ({ v: i.v, t: ({ obl: 'Obligatoire', rec: 'Recommandé', cond: 'Selon le séjour', ci: 'À éviter' }[i.lvl] || '') + (i.t ? ' · ' + i.t : '') })) });
-    if (r.out.dtp && Y >= 6) S.push({ c: 'info', h: 'Tétanos', items: [{ t: r.out.dtp }] });
-    if (nextG) S.push({ c: 'fut', h: 'Prochain rendez-vous', items: [{ v: nextG.l + ' · ' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)), t: nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l).join(', ') }] });
+    if (tetOK && Y >= 6) S.push({ c: 'info', h: 'Tétanos', items: [{ t: r.out.dtp }] });
+    if (nextG) S.push({ c: 'fut', h: 'Prochain rendez-vous', items: [{ v: nextG.l + ' · ' + E.fmtMY(nextG.m != null ? E.addMonths(birth, nextG.m) : E.atAge(birth, nextG.y)), t: [...new Set(nextG.d.filter(([k]) => visible(k, c)).map(([, l]) => l.replace(/^HPV .*/, 'HPV')))].join(', ') }] });
     lastSyn = { who: state.estimated ? ageTxt : 'Né(e) le ' + E.fmt(birth) + ' · ' + ageTxt, date: E.fmt(ref), S, done: done.map((k) => lab[k] || k), notDone: notDone.map((k) => lab[k] || k) };
   }
   let lastSyn = null;
@@ -1964,6 +2332,12 @@ const $ = (id) => document.getElementById(id);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('synmodal').hidden = true; });
 
   $('copy').addEventListener('click', openSyn);
+  $('agem2').addEventListener('click', () => setFromIdx(curIdx - 1));
+  $('agep2').addEventListener('click', () => setFromIdx(curIdx + 1));
+  $('agebtn').addEventListener('click', () => { const h = document.querySelector('header'); const o = h.classList.toggle('ages'); $('agebtn').setAttribute('aria-expanded', o); });
+  if ($('agesclose')) $('agesclose').addEventListener('click', () => { document.querySelector('header').classList.remove('ages'); $('agebtn').setAttribute('aria-expanded', false); });
+  $('mb-sit').addEventListener('click', () => { $('morebtn').click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('mb-syn').addEventListener('click', openSyn);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('copytxt').hidden = true; });
   let tt;
   function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800); }
